@@ -106,3 +106,5 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink,#fff);font-family
 
 .port img{filter:drop-shadow(0 6px 14px #000a)}
 .pimg{width:100%}
+.port .pxp{filter:drop-shadow(0 6px 14px #000a);animation:breathe 4.5s ease-in-out infinite;transform-origin:50% 100%}
+.look .pxp,.ds-enemy .pxp,.bz-foe .pxp,.bc-foe .pxp,.bl-foe .pxp{height:100%;object-fit:contain}

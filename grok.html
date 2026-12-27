@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Grok — Les Quatre Mondes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08080d;color:#ece8e0;font-family:system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+a.back{display:inline-block;font-size:12px;color:#fff;border:1px solid #fff4;padding:5px 10px;border-radius:5px;text-decoration:none;margin-bottom:10px}
+h1{margin:4px 0 6px;font-family:Georgia,serif;font-size:28px}
+.how{background:#ffffff0a;border:1px solid #ffffff1c;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;color:#d8d2c6}
+.how code{background:#ffffff14;padding:1px 5px;border-radius:4px;font-size:12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{border:1px solid #ffffff30;background:#ffffff0c;color:#ece8e0;padding:8px 14px;border-radius:99px;font-size:13px}
+.tabs button.on{background:var(--c,#fff);color:#07070c;border-color:transparent;font-weight:700}
+.style{border-left:3px solid var(--c);background:#ffffff08;border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.row{display:grid;grid-template-columns:84px 1fr;gap:12px;background:#ffffff08;border:1px solid #ffffff18;border-radius:12px;padding:10px;margin-bottom:10px}
+.face{border-radius:10px;overflow:hidden;background:#0d0d14;align-self:start}
+.face svg,.face img{display:block;width:100%}
+.row h3{margin:0 0 2px;font-size:16px}
+.row .fn{font-size:11px;color:#a9a294;margin-bottom:6px}
+.row .st{font-size:11px;margin-left:6px}
+.ok{color:#7be07b}.no{color:#c9a96a}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ctl button,.ctl select{font-size:13px;padding:7px 11px;border-radius:8px;border:1px solid #ffffff30;background:#1a1a24;color:#fff}
+.ctl button.main{background:var(--c);color:#07070c;border-color:transparent;font-weight:700}
+details{margin-top:7px}summary{font-size:12px;color:#a9a294;cursor:pointer}
+textarea{width:100%;height:150px;margin-top:6px;background:#0d0d14;color:#d8d2c6;border:1px solid #ffffff22;border-radius:8px;padding:8px;font-size:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#000;padding:8px 14px;border-radius:99px;font-size:13px;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+</style></head><body><div class="wrap">
+<a class="back" href="index.html">← Portail</a>
+<h1>🎨 Atelier Grok</h1>
+<div class="how">
+<b>Comment faire :</b><br>
+1. Choisis un monde, puis appuie sur <b>Copier le prompt</b> d'un personnage.<br>
+2. Colle-le dans Grok (génération d'image). Chaque personnage a un prompt différent, construit à partir de son look.<br>
+3. Quand l'image te plaît, envoie-la moi dans le chat en disant quel personnage c'est : je la redimensionne et je l'ajoute au site.<br>
+Sinon, dépose-la toi-même sur GitHub dans <code>assets/portraits/&lt;monde&gt;/</code> avec le nom indiqué sous chaque personnage (ex. <code>sayo.png</code>). Le site prend l'image automatiquement ; sans image, le dessin actuel reste en place.
+</div>
+<div class="tabs" id="tabs"></div>
+<div id="style"></div>
+<div id="list"></div>
+</div>
+<div class="toast" id="toast">Prompt copié ✔</div>
+<script src="shared/art.js"></script>
+<script>
+const UNI = {
+  kimetsu:{name:'Demon Slayer', color:'#E8803A', style:'Taishō-era Japan, demon hunters at night. Shōnen anime illustration, bold clean linework, warm lantern light, cherry-blossom petals and wisteria, rich orange and indigo palette.'},
+  bleach:{name:'Bleach', color:'#7fb8ff', style:'Afterlife soul-reaper world. Sharp high-contrast shōnen anime illustration, stylish ink-like shadows, cool blue and white palette, spirit-energy glow, dramatic wind.'},
+  blackclover:{name:'Black Clover', color:'#9be36a', style:'Medieval fantasy kingdom of mages. Vibrant energetic shōnen anime illustration, thick expressive lines, glowing magic mana, saturated green and gold palette.'},
+  bluelock:{name:'Blue Lock', color:'#ff7a4a', style:'Hyper-competitive football (soccer) academy. Intense dynamic sports-anime illustration, sweat and stadium floodlights, sharp angular shading, electric blue and orange palette.'}
+};
+const NAMES = [['#000000','black'],['#1c1c24','jet black'],['#222222','black'],['#555555','dark grey'],['#8a8a8a','grey'],['#d8d8e0','silver-white'],['#e4e4ec','silver-white'],['#e8e0d0','pale cream'],['#ffffff','white'],
+ ['#3a1a2a','dark burgundy'],['#b42a2a','crimson red'],['#cc3333','red'],['#e8562e','orange-red'],['#e8803a','orange'],['#d8b040','golden blond'],['#e3c26a','gold'],['#8a5a2a','chestnut brown'],['#5a3a1e','dark brown'],['#2a1a14','very dark brown'],
+ ['#2a6a4a','forest green'],['#3a8a7a','teal'],['#4aa04a','green'],['#6fc3ff','sky blue'],['#3a5aa0','deep blue'],['#5a8ae0','bright blue'],['#4a8ad0','blue'],['#6a2aaa','violet'],['#8a4ad0','purple'],['#aa44ff','vivid purple'],
+ ['#c68e62','tan'],['#a97c50','deep tan'],['#f2cfa8','light peach'],['#f6dcc0','fair'],['#e8c8a0','light tan'],['#d8b088','tan'],['#8aa070','olive green'],['#a8d8a0','pale green'],['#c8c8d8','pale grey-lilac'],['#d8c0c8','pale pink-grey'],['#ffb030','amber'],['#ff3030','glowing red'],['#6a3a2a','brown'],['#c0407a','magenta'],['#2a9a8a','teal'],['#4a4a4a','dark grey'],['#c0502a','copper']];
+function rgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16));}
+function cname(hex){ if(!hex) return ''; const a=rgb(hex); let b=Infinity,n=''; NAMES.forEach(([h,nm])=>{const c=rgb(h),d=(a[0]-c[0])**2+(a[1]-c[1])**2+(a[2]-c[2])**2; if(d<b){b=d;n=nm;}}); return n; }
+const HAIR = {long:'worn long and flowing',bob:'cut in a chin-length bob with straight bangs',pony:'tied in a high ponytail',short:'short and tousled',spiky:'in spiky anime style',mohawk:'styled as a mohawk',hood:'mostly hidden under a hood',none:'very short or shaved'};
+const EXPR = {calm:'calm, composed',angry:'fierce, intense',happy:'warm, smiling',sad:'sorrowful, haunted'};
+const FEM = ['long','bob','pony'];
+function outfit(u,c){
+  const x=c.x||[];
+  if(u==='kimetsu') return x.includes('horns') ? 'tattered dark kimono, pointed ivory horns, small fangs, slit pupils, faint blood-red markings' : 'a dark demon-slayer-style uniform with a checkered haori in '+(cname(c.o)||'dark')+' tones';
+  if(u==='bleach')  return x.includes('hollowmask') ? 'a white bone-like skull mask with black cracks and a hole-like mark, pale ghostly skin' : 'a black shinigami-style kimono with a white undercollar and a sash'+(c.o&&c.o.toLowerCase()>'#d0'?' (white captain-style coat)':'');
+  if(u==='blackclover') return 'a fantasy mage robe in '+(cname(c.o)||'blue')+' with gold trim and a four-leaf-clover brooch'+(x.includes('slit')?', glowing slit pupils':'');
+  return 'a football (soccer) training jersey in '+(cname(c.o)||'blue')+' with a number on the chest';
+}
+function acc(c){ const m={scar:'a scar across the face',earring:'a gold earring',glasses:'round glasses',band:'a headband',cheek:'rosy cheeks',mask:'a face mask',clover:'a small clover charm'}; return (c.x||[]).filter(k=>m[k]).map(k=>m[k]); }
+function prompt(u,id,c,gender){
+  const g = gender==='auto' ? (FEM.includes(c.hs)?'female':(c.hs==='none'?'elderly male':'male')) : gender;
+  const parts = [
+    `Original anime character, head-and-shoulders bust portrait. Character: "${c.name}" (${g}).`,
+    `${cname(c.s)} skin tone, ${cname(c.h)} hair ${HAIR[c.hs]||'short and tousled'}, ${cname(c.e||'#6a3a2a')} eyes`+(acc(c).length?`, ${acc(c).join(', ')}`:'')+'.',
+    `Wearing ${outfit(u,c)}.`,
+    `Expression: ${EXPR[c.ex||'calm']}.`,
+    `Facing the viewer in a slight three-quarter angle, centered, shoulders visible.`,
+    `Art direction: ${UNI[u].style}`,
+    `Plain dark background, soft rim light, high detail, clean coloring, no text, no watermark, vertical 2:3 composition.`
+  ];
+  return parts.join(' ');
+}
+const DATA = {};
+function load(u){ return new Promise(res=>{ const s=document.createElement('script'); s.src=u+'/data.js'; s.onload=()=>{ DATA[u]=window.DATA; res(); }; s.onerror=res; document.head.appendChild(s); }); }
+const $=s=>document.querySelector(s); let cur='kimetsu'; const GEN={};
+function check(u,id,el){ const exts=['webp','png','jpg','jpeg']; let i=0; const im=new Image();
+  im.onload=()=>{ el.innerHTML='✔ image en place'; el.className='st ok'; };
+  im.onerror=()=>{ if(++i<exts.length) im.src=`assets/portraits/${u}/${id}.${exts[i]}`; else { el.innerHTML='· dessin par défaut'; el.className='st no'; } };
+  im.src=`assets/portraits/${u}/${id}.${exts[0]}`; }
+function toast(){ const t=$('#toast'); t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1400); }
+function copy(txt){ if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(txt).then(toast,()=>fb(txt)); else fb(txt); }
+function fb(txt){ const t=document.createElement('textarea'); t.value=txt; document.body.appendChild(t); t.select(); try{document.execCommand('copy');toast();}catch(e){} t.remove(); }
+function render(){
+  const U=UNI[cur], D=DATA[cur]; Art.cfg.fit=D.fit; Art.cfg.aura=D.aura; Art.cfg.uni=cur; Art.cfg.base='';
+  $('#tabs').innerHTML=Object.keys(UNI).map(k=>`<button data-k="${k}" class="${k===cur?'on':''}" style="--c:${UNI[k].color}">${UNI[k].name}</button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;render();});
+  $('#style').innerHTML=`<div class="style" style="--c:${U.color}"><b>Ambiance ${U.name}</b> — ${U.style}</div>`;
+  const ids=Object.keys(D.chars).filter(k=>k!=='me');
+  $('#list').innerHTML=ids.map(id=>{ const c=D.chars[id]; return `<div class="row" style="--c:${U.color}">
+    <div class="face">${Art.portrait(Object.assign({},c,{fit:D.fit,aura:D.aura,img:id}))}</div>
+    <div><h3>${c.name}<span class="st" id="st-${id}"></span></h3><div class="fn">Fichier : <code>assets/portraits/${cur}/${id}.png</code></div>
+    <div class="ctl"><button class="main" data-id="${id}" data-a="copy">📋 Copier le prompt</button>
+    <select data-id="${id}" data-a="g"><option value="auto">Genre : auto</option><option value="female">Féminin</option><option value="male">Masculin</option><option value="elderly male">Âgé</option><option value="non-human monster">Monstre</option></select></div>
+    <details><summary>Voir / modifier le prompt</summary><textarea id="ta-${id}">${prompt(cur,id,c,'auto')}</textarea></details></div></div>`; }).join('');
+  ids.forEach(id=>check(cur,id,$('#st-'+id)));
+  document.querySelectorAll('[data-a=copy]').forEach(b=>b.onclick=()=>copy($('#ta-'+b.dataset.id).value));
+  document.querySelectorAll('[data-a=g]').forEach(s=>s.onchange=()=>{ $('#ta-'+s.dataset.id).value=prompt(cur,s.dataset.id,D.chars[s.dataset.id],s.value); });
+}
+(async()=>{ for(const u of Object.keys(UNI)) await load(u); render(); })();
+</script></body></html>

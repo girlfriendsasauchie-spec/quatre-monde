@@ -21,3 +21,9 @@ Un site statique (aucune dépendance, aucun build) avec quatre univers d'animé 
 Réglages du dépôt > Pages > Branch `main`, dossier `/ (root)`.
 
 Projet de fan sans but lucratif : textes et personnages originaux inspirés des univers cités.
+
+## Panthéon
+`pantheon.html` réunit tous les personnages terminés des quatre carrières (statistiques, grade, titre honorifique). Chaque jeu de carrière a aussi son onglet Panthéon. Les sauvegardes sont dans le navigateur (localStorage).
+
+## Images de personnages (Grok, etc.)
+Déposer une image dans `assets/portraits/<monde>/<id>.png` (ou `.webp`, `.jpg`) : le site l'utilise automatiquement à la place du dessin. L'identifiant est celui du personnage dans `<monde>/data.js` (ex. `sayo`). La page `grok.html` génère un prompt différent pour chaque personnage.

@@ -68,7 +68,7 @@ const Art = (()=>{
   /* ---------- Portraits (v2 : ombrages, yeux détaillés, tenues par univers) ---------- */
   const hex2 = h => { h=(h||'#888').replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; };
   const shade = (h,a) => { const [r,g,b]=hex2(h); const f=v=>Math.max(0,Math.min(255,Math.round(a>=0? v+(255-v)*a : v*(1+a)))); return `rgb(${f(r)},${f(g)},${f(b)})`; };
-  function portrait(spec){
+  function portraitSvg(spec){
     const s = Object.assign({s:'#f2cfa8',h:'#222',hs:'short',e:'#6a3a2a',o:'#3a4a6a',x:[],ex:'calm'}, spec||{});
     const k = ++uid, id = n => n+k;
     const has = q => s.x.includes(q);
@@ -168,7 +168,23 @@ const Art = (()=>{
     if(has('clover')) o += `<g transform="translate(80 100)" fill="#4aa86a"><circle cx="-3" cy="-3" r="3"/><circle cx="3" cy="-3" r="3"/><circle cx="-3" cy="3" r="3"/><circle cx="3" cy="3" r="3"/></g>`;
     return `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
   }
-  const Portrait = {fit:null, aura:null};
+  const Portrait = {fit:null, aura:null, uni:'', base:''};
+  /* ---------- Portrait : image (Grok…) posée par-dessus le dessin, repli automatique sur le SVG ---------- */
+  const EXTS = ['webp','png','jpg','jpeg'];
+  const ss = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} } };
+  function portrait(spec){
+    const svg = portraitSvg(spec);
+    const img = spec && spec.img; if(!img) return svg;
+    const uni = spec.uni || Portrait.uni || '';
+    const url = (Portrait.base||'') + 'assets/portraits/' + (uni?uni+'/':'') + img;
+    const st = ss.get('pimg:'+url);
+    if(st==='no') return svg;
+    const i0 = st ? Math.max(0, EXTS.indexOf(st)) : 0;
+    return `<span class="pimg" style="position:relative;display:block">${svg}<img alt="" data-u="${url}" data-i="${i0}" src="${url}.${EXTS[i0]}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%;opacity:0;transition:opacity .35s;border-radius:14px;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)" onload="Art.imgOk(this)" onerror="Art.imgErr(this)"></span>`;
+  }
+  function imgOk(el){ ss.set('pimg:'+el.dataset.u, EXTS[+el.dataset.i]); el.style.opacity = 1; const sv = el.previousElementSibling; if(sv) sv.style.visibility='hidden'; }
+  function imgErr(el){ const i = +el.dataset.i + 1; if(i < EXTS.length){ el.dataset.i = i; el.src = el.dataset.u + '.' + EXTS[i]; } else { ss.set('pimg:'+el.dataset.u,'no'); el.remove(); } }
+
 
   /* ---------- Effets canvas ---------- */
   const Fx = {
@@ -209,5 +225,5 @@ const Art = (()=>{
       return ()=>{ cancelAnimationFrame(raf); removeEventListener('resize',size); };
     }
   };
-  return {bg, portrait, Fx, ids:Object.keys(BG), cfg:Portrait};
+  return {bg, portrait, portraitSvg, imgOk, imgErr, Fx, ids:Object.keys(BG), cfg:Portrait};
 })();

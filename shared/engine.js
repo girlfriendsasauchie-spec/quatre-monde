@@ -201,6 +201,8 @@ const Story = (()=>{
     $('#m3',ov).onclick=()=>{ if(confirm('Recommencer depuis le début ?')){ clear(); ov.className=''; ov.innerHTML=''; curBg=null; titleScreen(); } };
   }
 
-  function boot(){ D = window.DATA; Art.cfg.fit=D.fit; Art.cfg.aura=D.aura; $app = document.getElementById('app'); titleScreen(); }
+  function boot(){ D = window.DATA; Art.cfg.fit=D.fit; Art.cfg.aura=D.aura; Art.cfg.uni=D.id; Art.cfg.base='../';
+    Object.keys(D.chars).forEach(k=>{ if(k!=='me' && !D.chars[k].img) D.chars[k].img=k; });
+    Object.keys(D.combats||{}).forEach(k=>{ const c=D.chars[k], cb=D.combats[k]; if(c && cb.portrait && !cb.portrait.img) cb.portrait.img=k; }); $app = document.getElementById('app'); titleScreen(); }
   return {boot, go, sfx, get S(){ return S; }, get D(){ return D; }, flash, refreshHud, save};
 })();

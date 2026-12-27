@@ -224,6 +224,16 @@ h1,h2,h3,.serif{letter-spacing:2px;}
 <div id="app"></div>
 
 <script>
+/* Sauvegarde locale : sur le site (GitHub Pages) window.storage n'existe pas, on le remplace par localStorage, séparé par univers */
+if(!window.storage){(function(){const P='car_kimetsu_';
+window.storage={async get(k){const v=localStorage.getItem(P+k);return v==null?null:{key:k,value:v};},
+async set(k,v){localStorage.setItem(P+k,v);return {key:k,value:v};},
+async delete(k){localStorage.removeItem(P+k);return {key:k,deleted:true};},
+async list(pre){const o=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf(P+(pre||''))===0)o.push(k.slice(P.length));}return {keys:o};}};})();}
+</script>
+<script src="../shared/art.js"></script>
+<script src="../shared/pantheon.js"></script>
+<script>
 /* ============================= DATA ============================= */
 const BREATHS = [
  {id:'eau',name:"Souffle de l'Eau",icon:'💧',rarity:'Commun',w:18,mentor:'Isamu Oritsuki',desc:"Des formes fluides et continues, jamais brisées."},
@@ -672,11 +682,21 @@ async function saveState(){
 async function saveSettings(){
   try{ await window.storage.set('settings', JSON.stringify(settings), false); }catch(e){}
 }
+
+function archiveExtra(){
+  try{
+    const rk=(state.path==='pourfendeur'?RANKS_P:RANKS_D), pw=(state.path==='pourfendeur'?BREATH_ICON[state.power]:POWER_ICON[state.power])||{};
+    return {uni:'kimetsu', id:state.id, ts:Date.now(), gender:state.gender, family:state.family, familyName:(typeof FAM_ICON!=='undefined'&&FAM_ICON[state.family]?FAM_ICON[state.family].name:''),
+      stats:Object.assign({},state.stats), honor:state.honor||0, heat:state.heat||0, items:(state.items||[]).length, dons:(state.dons||[]).length,
+      rankName:rk[state.rank], rankMax:rk.length-1, powerName:pw.name||'', powerIcon:pw.icon||'', pathName:(state.path==='pourfendeur'?'Pourfendeur':'Démon'), dark:!!(state.path!=='pourfendeur')};
+  }catch(e){ return {uni:'kimetsu'}; }
+}
 async function archiveVoie(){
   try{
     let arr = [];
     try{ const r = await window.storage.get('archive-voies', false); arr = r? JSON.parse(r.value):[]; }catch(e){ arr=[]; }
-    arr.unshift({name:state.name,path:state.path,rank:state.rank,fame:Math.round(state.stats.fame),year:state.year,endReason:state.endReason,power:state.power,brigade:state.brigade});
+    arr = arr.filter(x=>!(x.id && x.id===state.id));
+    arr.unshift(Object.assign({name:state.name,path:state.path,rank:state.rank,fame:Math.round(state.stats.fame),year:state.year,endReason:state.endReason,power:state.power,brigade:state.brigade}, archiveExtra()));
     await window.storage.set('archive-voies', JSON.stringify(arr.slice(0,30)), false);
   }catch(e){}
 }
@@ -1699,25 +1719,9 @@ function renderDeath(){
 }
 
 async function renderArchiveAsync(){
-  const wrap = document.getElementById('archwrap');
-  let arr = [];
-  try{ const r = await window.storage.get('archive-voies', false); arr = r? JSON.parse(r.value):[]; }catch(e){}
-  if(!wrap) return;
-  if(arr.length===0){
-    wrap.innerHTML = `<div class="panel"><h2>🏛️ Panthéon</h2><p class="small" style="margin:0;">Aucune voie achevée pour l'instant. Ton histoire actuelle est encore en cours.</p></div>`;
-    return;
-  }
-  wrap.innerHTML = `<div class="panel"><h2>🏛️ Panthéon</h2><p class="small" style="margin:0;">${arr.length} voie${arr.length>1?'s':''} gravée${arr.length>1?'s':''} dans la mémoire de l'Ordre.</p></div>` + arr.map(v=>{
-    const ranks = v.path==='pourfendeur'?RANKS_P:RANKS_D;
-    const pw = v.path==='pourfendeur'?BREATH_ICON[v.power]:POWER_ICON[v.power];
-    const died = v.endReason==='mort en mission';
-    return `<div class="panel">
-      <h2>${died?'💀':'👑'} ${v.name}</h2>
-      <p class="small" style="margin:0 0 4px;">${pw?pw.icon+' '+pw.name:''} · ${v.path==='pourfendeur'?'Pourfendeur':'Démon'}</p>
-      <p class="small" style="margin:0 0 4px;">Grade final : <b style="color:var(--ink)">${ranks[v.rank]}</b> · An ${v.year}</p>
-      <p class="small" style="margin:0;">Renommée : ${v.fame} — ${died?'mort en mission':'voie menée à son terme'}</p>
-    </div>`;
-  }).join('');
+  const wrap = document.getElementById('archwrap'); if(!wrap) return;
+  wrap.innerHTML = '<div class="panel"><h2>🏛️ Panthéon</h2><p class="small" style="margin:0;">Les personnages terminés, avec leurs statistiques et leur titre honorifique. <a href="../pantheon.html" style="color:inherit">Voir le Panthéon des quatre mondes →</a></p></div><div id="pthbox"></div>';
+  Pantheon.renderInto(document.getElementById('pthbox'), 'kimetsu');
 }
 
 function renderCeremonyOverlay(){

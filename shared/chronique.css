@@ -103,3 +103,6 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink,#fff);font-family
 @keyframes breathe{50%{transform:scaleY(1.018) translateY(-1px)}}
 .port.lit::after{content:'';position:absolute;left:10%;right:10%;bottom:-6px;height:14px;background:radial-gradient(ellipse,#000a,transparent 70%);z-index:-1}
 @media(min-width:760px){.port{width:min(34%,360px);bottom:26%}}
+
+.port img{filter:drop-shadow(0 6px 14px #000a)}
+.pimg{width:100%}

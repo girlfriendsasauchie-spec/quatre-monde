@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panthéon — Les Quatre Mondes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07070c;color:#ece8e0;font-family:system-ui,sans-serif;min-height:100vh}
+header{position:relative;height:220px;overflow:hidden;display:flex;align-items:flex-end;border-bottom:1px solid #ffffff22}
+#hbg{position:absolute;inset:0;opacity:.55;transition:opacity .4s}
+#hbg svg{width:100%;height:100%;display:block}
+header::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 20%,#07070c)}
+.hin{position:relative;z-index:2;padding:16px;width:100%;max-width:1100px;margin:0 auto}
+.hin small{letter-spacing:4px;text-transform:uppercase;font-size:11px;color:#c9c2b4}
+.hin h1{margin:4px 0 0;font-size:clamp(28px,7vw,48px);letter-spacing:2px;font-family:Georgia,serif}
+.back{position:absolute;z-index:3;left:12px;top:12px;font-size:12px;color:#fff;background:#000a;border:1px solid #fff4;padding:5px 10px;border-radius:5px;text-decoration:none}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid #ffffff30;background:#ffffff0c;color:#ece8e0;padding:8px 14px;border-radius:99px;font-size:13px;cursor:pointer}
+.tabs button.on{background:var(--c,#fff);color:#07070c;border-color:transparent;font-weight:700}
+.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px;font-size:13px;color:#c9c2b4}
+select{background:#14141c;color:#ece8e0;border:1px solid #ffffff30;border-radius:8px;padding:6px 8px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.sum div{background:#ffffff0a;border:1px solid #ffffff18;border-radius:10px;padding:10px;text-align:center}
+.sum b{display:block;font-size:22px;color:#fff}.sum span{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#a9a294}
+.go{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.go a{font-size:12px;color:#fff;text-decoration:none;border:1px solid #ffffff30;padding:7px 12px;border-radius:8px;background:#ffffff0a}
+</style></head><body>
+<header><a class="back" href="index.html">← Portail</a><div id="hbg"></div><div class="hin"><small>Les Quatre Mondes</small><h1>🏛️ Panthéon</h1></div></header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div class="sum" id="sum"></div>
+  <div class="tools"><span id="count"></span><label>Trier par <select id="sort"><option value="ts">Plus récents</option><option value="fame">Renommée</option><option value="rank">Grade atteint</option></select></label></div>
+  <div id="list"></div>
+  <div class="go" id="go"></div>
+</main>
+<script src="shared/art.js"></script>
+<script src="shared/pantheon.js"></script>
+<script>
+const U = Pantheon.UNIS, ids = Object.keys(U);
+let cur = 'all', sort = 'ts';
+const $ = s => document.querySelector(s);
+function entries(){
+  let l = cur==='all' ? Pantheon.readAll() : Pantheon.read(cur);
+  if(sort==='fame') l.sort((a,b)=>(b.fame||0)-(a.fame||0));
+  else if(sort==='rank') l.sort((a,b)=>((b.rank||0)/(b.rankMax||11))-((a.rank||0)/(a.rankMax||11)));
+  else l.sort((a,b)=>(b.ts||0)-(a.ts||0));
+  return l;
+}
+function render(){
+  Pantheon.injectCss();
+  $('#tabs').innerHTML = [['all','Tous',null],...ids.map(i=>[i,U[i].name,U[i].color])].map(([k,n,c])=>`<button data-k="${k}" class="${k===cur?'on':''}" style="--c:${c||'#e8e0d0'}">${n}</button>`).join('');
+  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.k;render();});
+  $('#hbg').innerHTML = Art.bg(cur==='all'?'k_aube':U[cur].bg);
+  const l = entries();
+  $('#count').textContent = l.length+' personnage'+(l.length>1?'s':'')+' dans le Panthéon';
+  const all = Pantheon.readAll();
+  const best = all.reduce((m,e)=>(e.fame||0)>(m.fame||0)?e:m,{});
+  const legends = all.filter(e=>Pantheon.title(e).grade==='Légende').length;
+  const dead = all.filter(Pantheon.died).length;
+  $('#sum').innerHTML = `<div><b>${all.length}</b><span>Personnages</span></div><div><b>${legends}</b><span>Légendes</span></div><div><b>${dead}</b><span>Tombés</span></div><div><b>${Math.round(best.fame||0)}</b><span>Record de renommée</span></div>`;
+  if(!l.length){ $('#list').innerHTML = '<div class="pth-empty">Aucune voie achevée pour l\'instant.<br><small>Termine (ou perds) un personnage dans « Carrière sans fin » : il sera gravé ici avec ses statistiques et son titre honorifique.</small></div>'; }
+  else $('#list').innerHTML = `<div class="pth-grid">${l.map(Pantheon.card).join('')}</div>`;
+  $('#go').innerHTML = ids.map(i=>`<a href="${U[i].dir}/carriere.html" style="border-color:${U[i].color}66">▶ Carrière ${U[i].short}</a>`).join('');
+}
+$('#sort').onchange = e => { sort = e.target.value; render(); };
+render();
+</script></body></html>

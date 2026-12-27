@@ -201,6 +201,6 @@ const Story = (()=>{
     $('#m3',ov).onclick=()=>{ if(confirm('Recommencer depuis le début ?')){ clear(); ov.className=''; ov.innerHTML=''; curBg=null; titleScreen(); } };
   }
 
-  function boot(){ D = window.DATA; $app = document.getElementById('app'); titleScreen(); }
+  function boot(){ D = window.DATA; Art.cfg.fit=D.fit; Art.cfg.aura=D.aura; $app = document.getElementById('app'); titleScreen(); }
   return {boot, go, sfx, get S(){ return S; }, get D(){ return D; }, flash, refreshHud, save};
 })();

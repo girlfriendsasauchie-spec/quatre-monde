@@ -1,5 +1,6 @@
 /* CHRONIQUES DES ÂMES — structure : carte de sagas, ordre libre, finale ouverte par les 4 lieux */
 window.DATA = {
+  fit:'shihakusho', aura:'#7fb8ff',
   id:'bleach', fx:'soul', cover:'b_hueco', kicker:'Chronique · Soul Society', title:'Chroniques<br>des Âmes',
   tagline:'Quatre lieux, un seul chemin : tu choisis l\'ordre des rencontres. Ce que les autres pensent de toi décidera de la dernière bataille.',
   defaultName:'Ichi', start:'prologue', res0:{},

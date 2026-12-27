@@ -1,5 +1,6 @@
 /* NUITS DE KIMETSU — structure : 3 arcs linéaires, chacun une nuit à tenir jusqu'à l'aube */
 window.DATA = {
+  fit:'haori', aura:'#E8803A',
   id:'kimetsu', fx:'petal', cover:'k_torii', kicker:'Chronique · Ère Taishō', title:'Nuits<br>de Kimetsu',
   tagline:'Trois nuits. Trois démons. Chaque heure compte : quand l\'aube se lève, ce qui n\'est pas réglé se règle sans toi.',
   defaultName:'Ren', start:'intro', res0:{nuit:0,indices:0,arc:1},

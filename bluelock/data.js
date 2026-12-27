@@ -1,5 +1,6 @@
 /* ÉPREUVES DU BLUE LOCK — structure : tournoi en 4 manches (bracket), vestiaire entre chaque match, repêchage unique */
 window.DATA = {
+  fit:'jersey', aura:'#ff7a4a',
   id:'bluelock', fx:'spark', cover:'f_stade', kicker:'Chronique · Cinq ans après', title:'Épreuves<br>du Blue Lock',
   tagline:'Le Blue Lock existe depuis cinq ans. Aujourd\'hui, la sélection du onze national : quatre manches, une seule chance de repêchage. Ton ego sera ton arme ou ta perte.',
   defaultName:'Kai', start:'ouverture', res0:{round:1,ego:0,team:0,repechage:1},

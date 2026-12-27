@@ -10,6 +10,7 @@ const SPELLS = [
   {n:'Anti-magie ultime',el:'neutre',cost:5,dmg:40,flag:'sp_anti'}
 ];
 window.DATA = {
+  fit:'robe', aura:'#9be36a',
   id:'blackclover', fx:'mana', cover:'c_citadelle', kicker:'Chronique · Royaume du Trèfle', title:'Quêtes<br>du Royaume',
   tagline:'Un royaume, douze jours, cinq quêtes. Ce que tu apprends en chemin décidera de ce que tu peux invoquer à la fin.',
   defaultName:'Asta', start:'ouverture', res0:{jour:1},

@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>La Voie — Kimetsu Chronicles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#161210;
+  --bg-panel:#1E1913;
+  --bg-panel-2:#241D16;
+  --line:#3A3024;
+  --ember:#C1440E;
+  --ember-dim:#7A2C0C;
+  --jade:#4C7A5C;
+  --jade-dim:#2E4A38;
+  --crimson:#8B1E2B;
+  --crimson-dim:#57121B;
+  --gold:#C9A66B;
+  --paper:#ECE3CF;
+  --ink:#EDE6D6;
+  --ink-dim:#B7AC97;
+  --danger:#A23B2E;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Zen Kaku Gothic New',sans-serif;}
+body{
+  min-height:100vh;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(201,166,107,0.02) 0px, rgba(201,166,107,0.02) 1px, transparent 1px, transparent 26px),
+    radial-gradient(ellipse at 20% -10%, rgba(139,30,43,0.18), transparent 55%),
+    radial-gradient(ellipse at 100% 0%, rgba(76,122,92,0.10), transparent 45%);
+}
+h1,h2,h3,.serif{font-family:'Shippori Mincho',serif;}
+#app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;padding-bottom:64px;}
+button{font-family:inherit;cursor:pointer;}
+::selection{background:var(--ember-dim);}
+
+/* ---- Splash ---- */
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;gap:18px;}
+.splash .mon{font-size:40px;letter-spacing:6px;color:var(--gold);opacity:.85;}
+.splash h1{font-size:30px;margin:0;letter-spacing:2px;color:var(--ink);}
+.splash p{color:var(--ink-dim);font-size:14px;line-height:1.6;max-width:280px;margin:0;}
+.btn-main{
+  margin-top:14px;background:var(--ember);color:var(--paper);border:none;
+  padding:14px 34px;font-size:15px;font-weight:700;letter-spacing:.5px;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+.btn-main:active{transform:translateY(1px);}
+.btn-ghost{
+  background:transparent;color:var(--ink-dim);border:1px solid var(--line);
+  padding:10px 22px;font-size:13px;
+}
+
+/* ---- Panels ---- */
+.panel{
+  background:var(--bg-panel);
+  border:1px solid var(--line);
+  position:relative;
+  padding:16px;
+  margin:0 14px 14px;
+}
+.panel::before{
+  content:'';position:absolute;top:-1px;left:-1px;width:10px;height:10px;
+  border-top:2px solid var(--gold);border-left:2px solid var(--gold);opacity:.6;
+}
+.panel::after{
+  content:'';position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;
+  border-bottom:2px solid var(--gold);border-right:2px solid var(--gold);opacity:.6;
+}
+.panel h2{margin:0 0 10px;font-size:17px;color:var(--gold);}
+.panel h3{margin:0 0 6px;font-size:14px;color:var(--ink);}
+
+/* ---- Top status bar ---- */
+.statusbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--bg-panel-2);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:5;font-size:12px;color:var(--ink-dim);
+}
+.statusbar b{color:var(--ink);}
+.statusbar .rankchip{
+  color:var(--gold);border:1px solid var(--gold);padding:2px 8px;font-size:11px;
+  clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+}
+
+/* ---- Character card ---- */
+.charcard{display:flex;align-items:center;gap:12px;padding:14px;margin:12px 14px 6px;
+  background:linear-gradient(135deg,var(--bg-panel-2),var(--bg-panel));border:1px solid var(--line);}
+.avatar{
+  width:56px;height:56px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  border:2px solid var(--gold);background:var(--bg);
+}
+.charcard .info{flex:1;min-width:0;}
+.charcard .name{font-family:'Shippori Mincho',serif;font-size:17px;color:var(--ink);}
+.charcard .sub{font-size:11.5px;color:var(--ink-dim);margin-top:1px;}
+.power{font-size:11px;color:var(--gold);margin-top:3px;}
+
+.barwrap{margin:0 14px 10px;}
+.barlabel{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-dim);margin-bottom:3px;}
+.bar{height:7px;background:var(--bg-panel-2);border:1px solid var(--line);position:relative;overflow:hidden;}
+.bar > i{display:block;height:100%;background:var(--jade);}
+.bar.vig > i{background:var(--ember);}
+
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:8px;}
+.statrow{font-size:12px;}
+.statrow .lbl{display:flex;justify-content:space-between;color:var(--ink-dim);margin-bottom:3px;}
+.statrow .lbl b{color:var(--ink);font-weight:500;}
+.stbar{height:5px;background:var(--bg);border:1px solid var(--line);}
+.stbar>i{display:block;height:100%;background:var(--jade-dim);}
+
+/* ---- Hub tiles ---- */
+.tilegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px 14px;}
+.tile{
+  background:var(--bg-panel);border:1px solid var(--line);color:var(--ink);
+  padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-size:12.5px;position:relative;
+}
+.tile .ic{font-size:24px;}
+.tile .tile-sub{font-size:10.5px;color:var(--gold);}
+.tile:active{border-color:var(--gold);}
+.badge-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);}
+.badge-item:last-child{border-bottom:none;}
+.badge-item .ic{font-size:24px;width:34px;text-align:center;flex:none;}
+.badge-item.locked{opacity:.35;}
+.journal-entry{padding:10px 0;border-bottom:1px solid var(--line);}
+.journal-entry:last-child{border-bottom:none;}
+
+/* ---- Event / choices ---- */
+.eventtext{font-size:14.5px;line-height:1.65;color:var(--ink);margin-bottom:14px;white-space:pre-line;}
+.choice{
+  display:block;width:100%;text-align:left;background:var(--bg-panel-2);
+  border:1px solid var(--line);color:var(--ink);padding:12px 14px;margin-bottom:8px;
+  font-size:13.5px;line-height:1.4;transition:border-color .15s;
+}
+.choice:active{border-color:var(--gold);}
+.choice .tag{display:block;font-size:10.5px;color:var(--ember);margin-top:4px;letter-spacing:.3px;}
+
+/* ---- Bottom nav ---- */
+.bottomnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+  display:flex;background:var(--bg-panel-2);border-top:1px solid var(--line);z-index:6;
+}
+.bottomnav button{
+  flex:1;background:none;border:none;color:var(--ink-dim);padding:9px 0 7px;font-size:10.5px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.bottomnav button .ic{font-size:18px;}
+.bottomnav button.active{color:var(--gold);}
+.bottomnav button.active .ic{filter:drop-shadow(0 0 4px rgba(201,166,107,.5));}
+
+/* ---- Reroll wheel ---- */
+.wheelbox{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0;}
+.wheelslot{
+  width:180px;height:180px;border-radius:50%;border:3px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;font-size:54px;background:var(--bg);
+  position:relative;
+}
+.wheelslot .rar{position:absolute;bottom:-26px;font-size:11px;color:var(--gold);letter-spacing:.5px;font-family:'Shippori Mincho',serif;}
+.oddslist{width:100%;font-size:11.5px;color:var(--ink-dim);}
+.oddslist .row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line);}
+
+/* ---- forms ---- */
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;color:var(--ink-dim);margin-bottom:6px;}
+.field input[type=text]{
+  width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+  padding:10px 12px;font-size:14px;font-family:inherit;
+}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink-dim);
+  padding:8px 14px;font-size:13px;
+}
+.pill.sel{border-color:var(--gold);color:var(--gold);background:var(--bg-panel-2);}
+
+.badge{display:inline-block;font-size:10.5px;padding:2px 8px;border:1px solid var(--line);color:var(--ink-dim);margin-right:6px;margin-bottom:6px;}
+.badge.path-p{border-color:var(--jade);color:var(--jade);}
+.badge.path-d{border-color:var(--crimson);color:#D98A93;}
+
+.centered{text-align:center;}
+.small{font-size:11.5px;color:var(--ink-dim);}
+.divider{height:1px;background:var(--line);margin:14px 0;}
+.ceremony{
+  position:fixed;inset:0;background:rgba(10,8,6,.92);z-index:20;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.ceremony .inner{
+  border:1px solid var(--gold);background:var(--bg-panel);padding:28px 22px;text-align:center;
+  max-width:340px;
+}
+.ceremony h2{color:var(--gold);font-size:20px;margin:0 0 10px;}
+.ceremony p{font-size:13.5px;line-height:1.6;color:var(--ink);margin:0 0 18px;white-space:pre-line;}
+.petals span{position:absolute;top:-20px;font-size:16px;animation:fall linear forwards;opacity:.85;}
+@keyframes fall{to{transform:translateY(420px) rotate(200deg);opacity:0;}}
+
+/* THEME-SPECIAL : Demon Slayer — haori ichimatsu, sumi-e, sceau écarlate */
+:root{--bg:#0F0C0B;--bg-panel:#18120F;--bg-panel-2:#211914;--line:#4A2A22;--gold:#D9B26A;}
+body{background-color:#0F0C0B;background-image:
+ linear-gradient(45deg,rgba(40,95,70,.16) 25%,transparent 25%,transparent 75%,rgba(40,95,70,.16) 75%),
+ linear-gradient(45deg,rgba(40,95,70,.16) 25%,transparent 25%,transparent 75%,rgba(40,95,70,.16) 75%),
+ radial-gradient(ellipse at 50% -10%,rgba(193,68,14,.30),transparent 60%);
+ background-size:44px 44px,44px 44px,100% 100%;background-position:0 0,22px 22px,0 0;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(circle at 85% 12%,rgba(139,30,43,.35) 0 38px,transparent 39px);}
+h1,h2,h3,.serif{letter-spacing:2px;}
+.splash h1{font-size:30px;color:#F2E7D0;text-shadow:0 0 18px rgba(193,68,14,.7);}
+.splash .mon{font-size:64px;filter:drop-shadow(0 0 14px rgba(193,68,14,.8));opacity:1;animation:ds-breath 3.2s ease-in-out infinite;}
+@keyframes ds-breath{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.panel{border:1px solid #5A2F24;border-left:4px solid var(--ember);border-radius:2px;box-shadow:inset 0 0 0 1px rgba(217,178,106,.06),0 6px 18px rgba(0,0,0,.45);}
+.panel h2{border-bottom:1px solid rgba(193,68,14,.45);padding-bottom:6px;}
+.btn-main{background:linear-gradient(180deg,#C1440E,#7A2C0C)!important;border:1px solid #E8803A!important;box-shadow:0 0 14px rgba(193,68,14,.45);}
+.choice{border-left:3px solid var(--jade);}
+.choice:active{border-color:var(--ember);}
+.tile{border-bottom:2px solid var(--ember);}
+.bar>i{background:linear-gradient(90deg,#2E4A38,#4C7A5C);}
+.bar.vig>i{background:linear-gradient(90deg,#7A2C0C,#E8803A);}
+.statusbar{border-bottom:1px solid var(--ember-dim);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================= DATA ============================= */
+const BREATHS = [
+ {id:'eau',name:"Souffle de l'Eau",icon:'💧',rarity:'Commun',w:18,mentor:'Isamu Oritsuki',desc:"Des formes fluides et continues, jamais brisées."},
+ {id:'vent',name:"Souffle du Vent",icon:'🌪️',rarity:'Commun',w:15,mentor:'Kaoru Fuyutsuki',desc:"Tranche l'air en tourbillons dévastateurs."},
+ {id:'pierre',name:"Souffle de la Pierre",icon:'🪨',rarity:'Commun',w:14,mentor:'Ganjiro Ishibe',desc:"Puissance brute, inébranlable comme le roc."},
+ {id:'flamme',name:"Souffle de la Flamme",icon:'🔥',rarity:'Peu commun',w:12,mentor:'Reiko Enkatsu',desc:"Des formes ardentes, offensives et rapides."},
+ {id:'foudre',name:"Souffle de la Foudre",icon:'⚡',rarity:'Peu commun',w:11,mentor:'Raita Shirakumo',desc:"Vitesse fulgurante, frappe avant l'éclair."},
+ {id:'son',name:"Souffle du Son",icon:'🔔',rarity:'Rare',w:7,mentor:'Tsumugi Narikawa',desc:"Le combat comme une percussion, imprévisible."},
+ {id:'amour',name:"Souffle de l'Amour",icon:'🌸',rarity:'Rare',w:6,mentor:'Momoka Kazaguruma',desc:"Des mouvements enlaçants, souples et hypnotiques."},
+ {id:'insecte',name:"Souffle de l'Insecte",icon:'🦋',rarity:'Rare',w:5,mentor:'Ageha Kotobuki',desc:"Une lame fine, du poison plutôt que de la force."},
+ {id:'brume',name:"Souffle de la Brume",icon:'🌫️',rarity:'Rare',w:5,mentor:'Kasumi Toono',desc:"On disparaît avant même d'avoir frappé."},
+ {id:'serpent',name:"Souffle du Serpent",icon:'🐍',rarity:'Épique',w:3.5,mentor:'Hebimaru Kuroda',desc:"Une lame flexible qui frappe sous tous les angles."},
+ {id:'lune',name:"Souffle de la Lune",icon:'🌙',rarity:'Légendaire',w:2,mentor:'Tsukiko Yozora',desc:"Un art oublié, mi-lumière mi-ombre."},
+ {id:'soleil',name:"Respiration du Soleil",icon:'☀️',rarity:'Mythique',w:0.5,mentor:"— maître introuvable —",desc:"La toute première respiration. Presque un mythe."},
+];
+const POWERS = [
+ {id:'sang',name:'Fils de Sang',icon:'🩸',rarity:'Commun',w:20,mentor:null,desc:"Manipule des fils tranchants comme le fil d'une lame."},
+ {id:'glace',name:'Éventail de Glace',icon:'❄️',rarity:'Commun',w:16,mentor:null,desc:"Gèle l'air et le sang de ses ennemis."},
+ {id:'flamme_noire',name:'Flammes Spectrales',icon:'🖤',rarity:'Peu commun',w:13,mentor:null,desc:"Un feu noir qui ne laisse aucune cendre."},
+ {id:'illusion',name:"Voile d'Illusions",icon:'👁️',rarity:'Peu commun',w:12,mentor:null,desc:"Piège l'esprit avant même le corps."},
+ {id:'tambours',name:"Tambours de l'Espace",icon:'🥁',rarity:'Rare',w:9,mentor:null,desc:"Déforme les distances au rythme d'un battement."},
+ {id:'poison',name:'Poison Fatal',icon:'☠️',rarity:'Rare',w:8,mentor:null,desc:"Un venin qui ronge de l'intérieur."},
+ {id:'chair',name:'Chair Vivante',icon:'🦴',rarity:'Rare',w:8,mentor:null,desc:"Le corps se reforme, se déforme, attaque seul."},
+ {id:'toile',name:"Toile d'Araignée",icon:'🕸️',rarity:'Épique',w:6,mentor:null,desc:"Un réseau invisible qui immobilise tout un village."},
+ {id:'seisme',name:'Onde Sismique',icon:'🌋',rarity:'Épique',w:4,mentor:null,desc:"Chaque pas fissure la terre elle-même."},
+ {id:'originel',name:'Sang Originel',icon:'👑',rarity:'Mythique',w:1,mentor:null,desc:"Le sang du tout premier démon coule dans ses veines."},
+];
+const RARITY_COLOR = {Commun:'#9AA79E','Peu commun':'#7FA88F',Rare:'#7CA7C9',Épique:'#B08AD6',Légendaire:'#C9A66B',Mythique:'#D9484F'};
+
+const RANKS_P = ["Mizunoto","Mizunoe","Kanoto","Kanoe","Tsuchinoto","Tsuchinoe","Hinoto","Hinoe","Kinoto","Kinoe","Tsuguko","Hashira"];
+const RANKS_D = ["Démon","Démon Faible","Démon Moyen","Démon Fort","Démon Très Fort","Lune Inf. 6","Lune Inf. 5","Lune Inf. 4","Lune Inf. 3","Lune Inf. 2","Lune Inf. 1","Lune Sup. 6","Lune Sup. 5","Lune Sup. 4","Lune Sup. 3","Lune Sup. 2","Lune Sup. 1"];
+
+const BRIGADES = [
+ {id:'medicale',name:'Brigade Médicale',icon:'⚕️'},
+ {id:'scientifique',name:'Brigade Scientifique',icon:'🧪'},
+ {id:'formation',name:'Brigade de Formation',icon:'📖'},
+ {id:'eclaireur',name:'Brigade Éclaireur',icon:'🦉'},
+ {id:'elite',name:"Brigade d'Élite",icon:'🗡️'},
+ {id:'renseignements',name:'Brigade Renseignements',icon:'🕵️'},
+ {id:'secrete',name:'Brigade Secrète',icon:'🕳️'},
+];
+
+const QUIZ = [
+ {q:"Que doit avaler un démon pour redevenir humain (selon la légende de l'Ordre) ?",a:["Le sang du démon originel","Une fleur de glycine broyée","Rien, c'est impossible sans un remède rare","De l'eau bénite du temple"],c:2},
+ {q:"Quel organe faut-il trancher pour tuer un démon ?",a:["Le cœur","La tête","N'importe lequel, ils repoussent tous","Les deux mains"],c:1},
+ {q:"Quel matériau compose la lame d'un Pourfendeur ?",a:["De l'acier ordinaire","Du minerai solaire noir","De l'argent pur","Du bronze ancien"],c:1},
+ {q:"Qui décide de la couleur de la lame d'un nouveau Pourfendeur ?",a:["Le forgeron, selon son inspiration","Le Pourfendeur lui-même","La lame change seule selon son porteur","Le chef de l'Ordre"],c:2},
+ {q:"Que symbolise le titre de Tsuguko ?",a:["Un grade administratif","Le successeur désigné d'un Pilier","Un rang de débutant","Un titre honorifique sans valeur"],c:1},
+ {q:"De quelle respiration originelle dérivent, selon la légende, toutes les autres respirations ?",a:["La Respiration de l'Eau","La Respiration du Soleil","La Respiration de la Lune","La Respiration de la Terre"],c:1},
+ {q:"Que faut-il faire juste après avoir tranché la tête d'un démon pour l'empêcher de se régénérer ?",a:["L'exposer au soleil ou continuer de le découper","Rien, c'est suffisant","Le brûler entièrement","Attendre une heure"],c:0},
+ {q:"Combien de Piliers un Ordre compte-t-il généralement au maximum ?",a:["5","7","9","13"],c:2},
+];
+
+const BREATH_ICON = {}; BREATHS.forEach(b=>BREATH_ICON[b.id]=b);
+const POWER_ICON = {}; POWERS.forEach(p=>POWER_ICON[p.id]=p);
+
+const FAMILIES = [
+ {id:'kamado', icon:'🔥', name:'Famille Kamado', weight:14, desc:"Une famille de charbonniers modeste et soudée, dépositaire d'une danse ancestrale transmise de génération en génération.",
+  bonus:{esprit:2,lien:3}, particulariteName:"Lien Familial Ardent", particulariteDesc:"Les liens que tu tisses (camarades, romance) se renforcent nettement plus vite.", mult:{lien:1.3}},
+ {id:'rengoku', icon:'🔥', name:'Lignée Rengoku', weight:6, desc:"Une lignée de Piliers de la Flamme, où la force de caractère compte autant que la puissance du souffle.",
+  bonus:{combat:4,fame:2}, particulariteName:"Flamme Ardente", particulariteDesc:"Les gains de Combat sont nettement amplifiés.", mult:{combat:1.3}},
+ {id:'kocho', icon:'🦋', name:'Lignée Kocho', weight:6, desc:"Une famille versée dans la médecine et les poisons, transmise de sœur en sœur au sein de l'Ordre.",
+  bonus:{technique:3,esprit:2}, particulariteName:"Savoir du Poison", particulariteDesc:"Les gains de Technique et d'Esprit sont amplifiés.", mult:{technique:1.2,esprit:1.2}},
+ {id:'shinazugawa', icon:'🌪️', name:'Lignée Shinazugawa', weight:6, desc:"Une famille marquée par la perte et la colère, dont la rage se transforme en une force redoutable au combat.",
+  bonus:{combat:3,endurance:2}, particulariteName:"Rage Contenue", particulariteDesc:"Les gains de Combat sont nettement amplifiés.", mult:{combat:1.3}},
+ {id:'himejima', icon:'🪨', name:'Lignée Himejima', weight:6, desc:"Une famille élevée dans la dévotion d'un temple, à la foi et à l'endurance inébranlables.",
+  bonus:{endurance:4,esprit:1}, particulariteName:"Foi Inébranlable", particulariteDesc:"Les gains d'Endurance sont nettement amplifiés.", mult:{endurance:1.3}},
+ {id:'kanroji', icon:'🌸', name:'Lignée Kanroji', weight:6, desc:"Une famille à la physiologie hors norme, capable d'une force et d'une souplesse peu communes.",
+  bonus:{combat:3,esprit:2}, particulariteName:"Physiologie Hors Norme", particulariteDesc:"Les gains de Combat et d'Esprit sont amplifiés.", mult:{combat:1.2,esprit:1.2}},
+ {id:'uzui', icon:'🎵', name:'Lignée Uzui', weight:6, desc:"Une famille de shinobi reconvertie dans l'Ordre, où la discrétion et le sens du rythme se transmettent de génération en génération.",
+  bonus:{technique:3,combat:1}, particulariteName:"Art du Shinobi", particulariteDesc:"Les gains de Technique sont nettement amplifiés.", mult:{technique:1.3}},
+ {id:'tsugikuni', icon:'🌙', name:'Lignée Tsugikuni', weight:3, desc:"Une lignée presque oubliée, porteuse d'un souffle légendaire dont on ne raconte plus que des légendes.",
+  bonus:{technique:4,esprit:3}, particulariteName:"Sang de la Lune", particulariteDesc:"Les gains de Technique et d'Esprit sont nettement amplifiés.", mult:{technique:1.25,esprit:1.25}},
+ {id:'ordinaire', icon:'🏠', name:'Famille ordinaire', weight:20, desc:"Des parents qui ignorent tout de ce monde. Tu avances sans filet, mais avec leur amour.",
+  bonus:{esprit:2,lien:2}, particulariteName:"Racines solides", particulariteDesc:"Les liens que tu tisses (camarades, romance) se renforcent plus vite.", mult:{lien:1.3}},
+ {id:'orphelin', icon:'🍃', name:'Orphelin(e)', weight:18, desc:"Tu n'as plus personne derrière toi. Chaque victoire est entièrement la tienne.",
+  bonus:{endurance:3,lien:-2}, particulariteName:"Autodidacte", particulariteDesc:"Les gains de Combat et d'Endurance obtenus sur le terrain sont amplifiés.", mult:{combat:1.2,endurance:1.2}},
+ {id:'marchande', icon:'💰', name:'Famille marchande', weight:10, desc:"Un peu d'aisance, des contacts utiles dans chaque ville que tu traverses.",
+  bonus:{esprit:1,fame:3}, particulariteName:"Réseau de contacts", particulariteDesc:"Les gains de Renommée sont plus importants tout au long de la voie.", mult:{fame:1.3}},
+ {id:'aucune', icon:'❔', name:'Aucune famille connue', weight:9, desc:"Tu ne sais même pas d'où tu viens. Ton nom, tu te l'es choisi toi-même.",
+  bonus:{esprit:1,endurance:1}, particulariteName:"Page blanche", particulariteDesc:"Aucun passif hérité — mais tous les dons aléatoires rencontrés sur ta route sont légèrement plus généreux.", mult:{}, boonBonus:true},
+];
+const FAM_ICON = {}; FAMILIES.forEach(f=>FAM_ICON[f.id]=f);
+function randomFamily(){ return weightedPick(FAMILIES.map(f=>({...f,w:f.weight}))); }
+
+const BOONS = [
+ {icon:'🎁',name:'Don de rapidité',text:"Une intuition soudaine affine tes réflexes pour de bon.",eff:{combat:3}},
+ {icon:'📿',name:'Amulette bénie',text:"Un vieux prêtre croisé sur la route te confie une amulette portant chance.",eff:{esprit:3,fame:1}},
+ {icon:'🩹',name:'Herbes médicinales',text:"Tu découvres des herbes rares en chemin, de quoi soigner tes blessures.",eff:{vigueur:16}},
+ {icon:'📜',name:'Technique oubliée',text:"Un parchemin abîmé révèle un fragment de technique perdue.",eff:{technique:4}},
+ {icon:'💪',name:"Poussée d'endurance",text:"Ton corps franchit un palier sans prévenir.",eff:{endurance:4}},
+ {icon:'🗣️',name:'Réputation grandissante',text:"Des villageois racontent déjà tes exploits, déformés mais flatteurs.",eff:{fame:4}},
+ {icon:'🤝',name:'Nouvelle alliance',text:"Un inconnu croisé au hasard devient un soutien fidèle.",eff:{lien:4}},
+ {icon:'🌙',name:'Vision fugace',text:"Une vision trouble t'apprend quelque chose sur ta propre nature.",eff:{esprit:4}},
+ {icon:'⚠️',name:'Mauvais présage',text:"Un mauvais présage plane sur ta route. Tu restes sur tes gardes.",eff:{vigueur:-10,esprit:-2}},
+ {icon:'🗡️',name:'Lame affûtée par un forgeron itinérant',text:"Un artisan de passage retravaille ton arme sans rien demander en retour.",eff:{combat:3,technique:1}},
+ {icon:'🩸',name:'La faim s\'aiguise',text:"L'instinct l'emporte un instant sur la raison — inquiétant, mais efficace.",eff:{combat:4,vigueur:-10},pathReq:'demon'},
+ {icon:'👁️',name:'Regard perçant',text:"Tu perçois soudain des détails qui échappaient à tout le monde.",eff:{esprit:3,technique:2},pathReq:'demon'},
+ {icon:'🔥',name:'Un souvenir familial ravivé',text:"Un geste appris enfant, presque oublié, te revient naturellement.",eff:{esprit:2,lien:2},familyReq:'kamado'},
+ {icon:'🔥',name:'La flamme de la lignée Rengoku',text:"Une chaleur familière monte en toi, comme un écho de ta lignée.",eff:{combat:3,fame:1},familyReq:'rengoku'},
+ {icon:'🦋',name:'Un savoir de la lignée Kocho',text:"Un principe de médecine ou de poison te revient au bon moment.",eff:{technique:3,esprit:1},familyReq:'kocho'},
+ {icon:'🌪️',name:'La colère familiale s\'éveille',text:"Une rage familière traverse ton corps, puis une force nouvelle.",eff:{combat:4,vigueur:-6},familyReq:'shinazugawa'},
+ {icon:'🪨',name:'La foi de la lignée Himejima',text:"Une prière murmurée enfant te redonne des forces.",eff:{endurance:3,esprit:1},familyReq:'himejima'},
+ {icon:'🌸',name:'Un éclat de la lignée Kanroji',text:"Une énergie inhabituelle traverse brièvement ton corps.",eff:{combat:3,esprit:1},familyReq:'kanroji'},
+ {icon:'🎵',name:'Un principe de la lignée Uzui',text:"Un vieux principe de discrétion te revient au bon moment.",eff:{technique:3,combat:1},familyReq:'uzui'},
+ {icon:'🌙',name:'Un éclat de la lignée Tsugikuni',text:"Une énergie presque mythique traverse brièvement ton corps.",eff:{technique:3,esprit:2},familyReq:'tsugikuni'},
+ {icon:'✉️',name:'Une lettre de chez toi',text:"Des nouvelles de ta famille arrivent, simples mais réconfortantes.",eff:{esprit:2,lien:3},familyReq:'ordinaire'},
+ {icon:'🔥',name:'Encore une fois seul face à l\'épreuve',text:"Personne pour te rattraper si tu tombes — alors tu ne tombes pas.",eff:{combat:3,endurance:2},familyReq:'orphelin'},
+ {icon:'🪙',name:'Un contact familial rend service',text:"Un ancien partenaire commercial de ta famille te fournit une information précieuse.",eff:{fame:3,esprit:1},familyReq:'marchande'},
+ {icon:'🧭',name:'Une intuition sans origine',text:"Sans passé pour te définir, tu inventes ta propre méthode, étrangement efficace.",eff:{esprit:3,technique:1},familyReq:'aucune'},
+];
+
+const BADGES = [
+ {id:'premier_pas', icon:'👣', name:'Premier Pas', desc:"Franchir le premier chapitre de ta voie.", check: s=> s.turn>=1},
+ {id:'legende', icon:'🗡️', name:'Objet Légendaire', desc:"Obtenir un objet unique au fil d'une rencontre.", check: s=> s.items.length>=1},
+ {id:'lien_sincere', icon:'💞', name:'Lien Sincère', desc:"Nouer une relation amoureuse.", check: s=> !!s.romanceName},
+ {id:'brigade', icon:'🏮', name:'Sous un Étendard', desc:"Rejoindre une brigade.", check: s=> !!s.brigade},
+ {id:'cercle_secret', icon:'🕳️', name:'Cercle Secret', desc:"Intégrer la Brigade Secrète.", check: s=> s.inSecretBrigade},
+ {id:'survivant', icon:'🩹', name:'Survivant', desc:"Terminer un chapitre avec moins de 10 de vigueur.", check: s=> s.stats.vigueur<10},
+ {id:'sommet', icon:'👑', name:'Sommet Atteint', desc:"Atteindre le rang maximal de ta voie.", check: s=> s.rank>=rankMax()},
+ {id:'tirage_rare', icon:'🌙', name:'Tirage Rare', desc:"Obtenir un souffle ou pouvoir Légendaire ou Mythique.", check: s=> powerObj() && (powerObj().rarity==='Légendaire'||powerObj().rarity==='Mythique')},
+ {id:'chute', icon:'💀', name:'Chute en Mission', desc:"Perdre une voie en plein combat.", check: s=> s.endReason==='mort en mission'},
+];
+let unlockedBadges = [];
+async function loadBadges(){
+  try{ const r = await window.storage.get('badges', false); if(r) unlockedBadges = JSON.parse(r.value); }catch(e){}
+}
+async function saveBadges(){
+  try{ await window.storage.set('badges', JSON.stringify(unlockedBadges), false); }catch(e){}
+}
+function evaluateBadges(){
+  if(!state) return;
+  let changed = false;
+  BADGES.forEach(b=>{
+    if(!unlockedBadges.includes(b.id) && b.check(state)){
+      unlockedBadges.push(b.id);
+      changed = true;
+    }
+  });
+  if(changed) saveBadges();
+}
+
+
+/* ============================= EVENTS ============================= */
+// tier: 0 early (rank 0-3), 1 mid (4-7), 2 late (8+)
+const EVENTS = [
+ {id:'e1',tier:0,path:'both',text:"Ta première mission de nuit. Un village isolé signale des bruits étranges près du vieux pont.",
+  choices:[
+   {label:"Foncer en éclaireur, seul",tag:"Risqué",eff:{combat:3,endurance:1,fame:2,vigueur:-8},fail:0.18,failEff:{vigueur:-15,esprit:-2},failText:"Tu tombes dans une embuscade et t'en sors de justesse."},
+   {label:"Attendre le reste de l'escouade",tag:"Prudent",eff:{lien:3,esprit:2,vigueur:-3}},
+   {label:"Observer discrètement avant d'agir",tag:"Technique",eff:{technique:3,esprit:1,vigueur:-4}},
+  ]},
+ {id:'e2',tier:0,path:'pourfendeur',text:"Ton mentor te fait travailler une forme de base pendant des heures, encore et encore.",
+  choices:[
+   {label:"Persévérer sans broncher",eff:{technique:4,endurance:2,vigueur:-6}},
+   {label:"Demander à comprendre le principe avant de répéter",eff:{technique:2,esprit:3,vigueur:-3}},
+   {label:"Proposer ta propre variante",tag:"Audacieux",eff:{technique:3,combat:2,esprit:-1,vigueur:-5}},
+  ]},
+ {id:'e2d',tier:0,path:'demon',text:"La soif te consume. Un village dort non loin, sans protection visible.",
+  choices:[
+   {label:"Chasser sans retenue",tag:"Instinct",eff:{combat:4,endurance:2,fame:1,vigueur:6},failText:""},
+   {label:"Te contenir et chasser loin des humains",eff:{esprit:3,lien:1,vigueur:-2}},
+   {label:"Épargner un enfant qui te ressemble un peu trop",tag:"Fragment d'humanité",eff:{esprit:4,lien:2,vigueur:-3}},
+  ]},
+ {id:'e3',tier:0,path:'both',text:"Un camarade d'escouade te propose de partager son repas après une longue marche.",
+  choices:[
+   {label:"Accepter et discuter du passé",eff:{lien:4,esprit:1}},
+   {label:"Rester silencieux, économiser tes forces",eff:{endurance:2,esprit:-1}},
+   {label:"Décliner poliment, tu préfères t'entraîner",eff:{technique:2,lien:-1}},
+  ]},
+ {id:'e4',tier:1,path:'both',text:"Une opportunité se présente : une brigade recherche de nouveaux membres pour une mission spéciale.",
+  brigade:true,
+  choices:[
+   {label:"Postuler pour la Brigade Médicale ⚕️",eff:{esprit:3,vigueur:-2},setBrigade:'medicale'},
+   {label:"Postuler pour la Brigade Scientifique 🧪",eff:{technique:3,vigueur:-2},setBrigade:'scientifique'},
+   {label:"Postuler pour la Brigade Éclaireur 🦉",eff:{endurance:3,vigueur:-2},setBrigade:'eclaireur'},
+   {label:"Rester dans les rangs classiques",eff:{combat:2,vigueur:-1}},
+  ]},
+ {id:'e5',tier:1,path:'both',text:"Une rumeur circule : un démon particulièrement puissant rôderait dans la région. Certains veulent y aller en force, d'autres préfèrent la ruse.",
+  choices:[
+   {label:"Proposer un assaut direct",tag:"Risqué",eff:{combat:4,fame:3,vigueur:-12},fail:0.22,failEff:{vigueur:-20,fame:-2},failText:"L'assaut tourne mal, tu bats en retraite blessé."},
+   {label:"Élaborer une stratégie de groupe",eff:{esprit:3,lien:2,technique:1,vigueur:-6}},
+   {label:"Laisser les plus gradés s'en charger, observer et apprendre",eff:{esprit:2,technique:1,vigueur:-2}},
+  ]},
+ {id:'e6',tier:1,path:'both',text:"Tu croises quelqu'un qui capte ton attention plus que de raison, au détour d'une mission.",
+  romance:true,
+  choices:[
+   {label:"Prendre le temps de discuter malgré l'urgence",eff:{lien:3,esprit:1,vigueur:-2},setRomance:true},
+   {label:"Rester concentré sur la mission",eff:{combat:1,lien:-1}},
+   {label:"Lui proposer de se revoir après la mission",eff:{lien:4,vigueur:-1},setRomance:true},
+  ]},
+ {id:'e7',tier:1,path:'pourfendeur',text:"Ton mentor t'annonce un test personnel : reproduire une technique avancée sans aide, devant lui.",
+  mentor:true,
+  choices:[
+   {label:"Tenter la technique complète, quitte à échouer",tag:"Tout ou rien",eff:{technique:5,vigueur:-8},fail:0.2,failEff:{esprit:-2,vigueur:-4},failText:"Tu échoues, mais ton mentor note ta détermination."},
+   {label:"Exécuter une version plus sûre et maîtrisée",eff:{technique:3,esprit:2,vigueur:-4}},
+   {label:"Demander une dernière démonstration avant d'essayer",eff:{technique:2,lien:1,vigueur:-2}},
+  ]},
+ {id:'e7d',tier:1,path:'demon',text:"Une Lune Inférieure te convoque. Elle veut évaluer si tu mérites un rang supérieur.",
+  choices:[
+   {label:"Te montrer d'une brutalité totale",tag:"Impressionner",eff:{combat:5,fame:2,esprit:-2,vigueur:-6}},
+   {label:"Répondre avec calcul et discours",eff:{esprit:4,fame:1,vigueur:-2}},
+   {label:"Rester en retrait, méfiant",eff:{esprit:2,vigueur:-1}},
+  ]},
+ {id:'e8',tier:1,path:'both',text:"Un rival de ta génération te provoque ouvertement sur tes progrès.",
+  choices:[
+   {label:"Accepter un duel amical pour trancher",eff:{combat:3,technique:2,lien:1,vigueur:-6}},
+   {label:"Ignorer la provocation, continuer ton chemin",eff:{esprit:3,lien:-1}},
+   {label:"Retourner la provocation avec un défi encore plus grand",tag:"Audacieux",eff:{combat:2,fame:2,esprit:-1,vigueur:-4}},
+  ]},
+ {id:'e9',tier:2,path:'both',text:"Une mission de grande ampleur se prépare, réunissant plusieurs escouades. Les plus hauts gradés demandent des volontaires pour la ligne de front.",
+  choices:[
+   {label:"Te porter volontaire en première ligne",tag:"Très risqué",eff:{combat:5,fame:4,vigueur:-16},fail:0.28,failEff:{vigueur:-28,esprit:-3},failText:"Tu survis de justesse, gravement affaibli."},
+   {label:"Assurer le soutien et la coordination",eff:{esprit:3,lien:3,vigueur:-8}},
+   {label:"Proposer une manœuvre tactique risquée mais brillante",eff:{technique:4,esprit:2,fame:2,vigueur:-10}},
+  ]},
+ {id:'e10',tier:2,path:'both',text:"Des indices étranges — des messages codés, des regards insistants — laissent penser qu'un cercle plus discret t'observe.",
+  secret:true,
+  choices:[
+   {label:"Suivre discrètement la piste des indices",tag:"Enquêter",eff:{esprit:3,technique:2,vigueur:-4},clue:true},
+   {label:"Faire comme si tu n'avais rien remarqué",eff:{esprit:1}},
+   {label:"En parler ouvertement à ton entourage",eff:{lien:2,esprit:-1}},
+  ]},
+ {id:'e11',tier:2,path:'both',text:"Ta relation s'approfondit. Un moment de calme, rare, s'offre à vous deux.",
+  needRomance:true,
+  choices:[
+   {label:"Lui parler sincèrement de tes doutes",eff:{lien:5,esprit:2,vigueur:2}},
+   {label:"Profiter du moment sans rien dire de lourd",eff:{lien:3,vigueur:4}},
+   {label:"Évoquer un futur ensemble, après tout ça",eff:{lien:6,esprit:1}},
+  ]},
+ {id:'e12',tier:2,path:'both',text:"Une bataille majeure éclate près de ton secteur. Chaque choix pèsera lourd dans la suite de ta voie.",
+  choices:[
+   {label:"Protéger un camarade au prix d'un risque énorme",tag:"Sacrifice",eff:{lien:6,fame:3,vigueur:-20},fail:0.15,failEff:{vigueur:-30},failText:"Tu payes cher ce choix, mais ton camarade s'en sort."},
+   {label:"Tenir ta position avec méthode",eff:{combat:3,technique:2,vigueur:-10}},
+   {label:"Chercher à neutraliser la menace à la source",eff:{combat:4,esprit:1,fame:2,vigueur:-14}},
+  ]},
+ {id:'e13',tier:0,path:'both',text:"Au marché d'un village de passage, tu surprends un marchand qui trompe ouvertement une vieille femme sur le prix.",
+  choices:[
+   {label:"Intervenir directement",tag:"Franc",eff:{fame:2,lien:1,esprit:1}},
+   {label:"Payer discrètement la différence pour elle",eff:{lien:3,esprit:2}},
+   {label:"Ne pas te mêler des affaires des villageois",eff:{esprit:-1,technique:1}},
+   {label:"Négocier avec le marchand en menaçant à demi-mot",tag:"Intimidant",eff:{combat:2,fame:-1,lien:1}},
+  ]},
+ {id:'e14',tier:0,path:'pourfendeur',text:"Le forgeron de l'Ordre termine ta lame. Elle change de couleur sous tes yeux — un signe rare qui en dit long sur ton potentiel.",
+  choices:[
+   {label:"Observer la lame avec une fierté silencieuse",eff:{esprit:2,fame:2}},
+   {label:"Remercier longuement le forgeron",eff:{lien:3}},
+   {label:"Tester aussitôt sa prise en main sur un pantin d'entraînement",eff:{combat:3,technique:1,vigueur:-3}},
+  ]},
+ {id:'e15',tier:0,path:'demon',text:"Un autre démon, plus ancien, t'aborde dans l'obscurité. Il propose une alliance de circonstance.",
+  choices:[
+   {label:"Accepter, la force du nombre rassure",eff:{lien:2,combat:2,vigueur:-2}},
+   {label:"Refuser, tu préfères rester seul",eff:{esprit:2,combat:1}},
+   {label:"Faire semblant d'accepter, quitte à le trahir plus tard",tag:"Calcul",eff:{esprit:3,fame:1,lien:-1}},
+  ]},
+ {id:'e16',tier:0,path:'both',text:"Un rêve étrange te hante depuis plusieurs nuits — des images d'un passé que tu ne reconnais qu'à moitié.",
+  choices:[
+   {label:"En parler à ton entourage",eff:{lien:2,esprit:1}},
+   {label:"Tenter de l'interpréter seul, en silence",eff:{esprit:3}},
+   {label:"L'ignorer et te concentrer sur l'entraînement",eff:{combat:1,technique:2}},
+  ]},
+ {id:'e17',tier:1,path:'both',text:"Un camarade revient d'une mission gravement blessé. Il refuse qu'on prévienne les supérieurs.",
+  choices:[
+   {label:"Le soigner toi-même, en cachette",tag:"Loyauté",eff:{lien:5,esprit:1,vigueur:-6}},
+   {label:"Prévenir quand même la hiérarchie",eff:{esprit:2,fame:1,lien:-2}},
+   {label:"Le convaincre calmement de se faire aider",eff:{lien:3,esprit:2,vigueur:-2}},
+  ]},
+ {id:'e18',tier:1,path:'pourfendeur',text:"Une escouade rivale se moque ouvertement de ta technique pendant un entraînement commun.",
+  choices:[
+   {label:"Leur prouver leur tort sur le terrain",tag:"Démonstration",eff:{combat:4,technique:2,vigueur:-6},fail:0.15,failEff:{esprit:-3,fame:-1},failText:"La démonstration tourne court, un peu d'orgueil en moins."},
+   {label:"Garder ton calme et continuer de progresser",eff:{esprit:3,technique:1}},
+   {label:"Répondre par l'humour pour désamorcer",eff:{lien:2,esprit:1}},
+  ]},
+ {id:'e19',tier:1,path:'demon',text:"Un groupe de Pourfendeurs traque ta trace depuis plusieurs jours. Ils se rapprochent.",
+  choices:[
+   {label:"Les affronter de front",tag:"Risqué",eff:{combat:5,fame:2,vigueur:-14},fail:0.24,failEff:{vigueur:-22,esprit:-2},failText:"Tu t'en sors blessé, la chasse continue."},
+   {label:"Fuir et changer complètement de territoire",eff:{endurance:3,esprit:1,vigueur:-8}},
+   {label:"Te dissimuler et les laisser passer",eff:{esprit:3,technique:1,vigueur:-3}},
+  ]},
+ {id:'e20',tier:1,path:'both',text:"Un jour de répit inattendu. Un festival local bat son plein non loin de ton campement.",
+  choices:[
+   {label:"Te mêler à la foule et profiter du moment",eff:{lien:3,esprit:2,vigueur:8}},
+   {label:"En profiter pour t'entraîner dans le calme",eff:{technique:3,combat:1,vigueur:4}},
+   {label:"Observer de loin, la fête n'est pas pour toi",eff:{esprit:1,vigueur:6}},
+  ]},
+ {id:'e21',tier:2,path:'both',text:"Tu découvres qu'un membre de ton propre camp transmet des informations à l'ennemi.",
+  choices:[
+   {label:"Le confronter directement, seul",tag:"Risqué",eff:{combat:2,fame:2,vigueur:-10},fail:0.2,failEff:{lien:-4,vigueur:-12},failText:"La confrontation dégénère et laisse des traces."},
+   {label:"Rapporter discrètement l'affaire aux gradés",eff:{esprit:3,fame:1}},
+   {label:"Chercher d'abord à comprendre ses raisons",eff:{esprit:2,lien:2,vigueur:-4}},
+  ]},
+ {id:'e22',tier:2,path:'pourfendeur',text:"Un Pilier te convoque en personne pour évaluer si tu es prêt à intégrer les cercles les plus élevés de l'Ordre.",
+  choices:[
+   {label:"Te présenter avec une assurance totale",tag:"Audacieux",eff:{fame:4,esprit:-1,combat:2}},
+   {label:"Répondre avec humilité et précision",eff:{esprit:3,technique:2,fame:2}},
+   {label:"Laisser tes actes passés parler pour toi",eff:{fame:3,technique:1}},
+  ]},
+ {id:'e23',tier:2,path:'demon',text:"Une Lune Supérieure remarque enfin ton existence. Son attention peut autant t'élever que te détruire.",
+  choices:[
+   {label:"Chercher activement à te faire remarquer davantage",tag:"Très risqué",eff:{fame:5,combat:2,vigueur:-14},fail:0.25,failEff:{vigueur:-24,esprit:-3},failText:"Son attention se retourne violemment contre toi."},
+   {label:"Rester utile sans jamais attirer trop l'attention",eff:{esprit:3,technique:1,vigueur:-4}},
+   {label:"Lui prouver ta valeur par une mission difficile",eff:{combat:4,fame:2,vigueur:-10}},
+  ]},
+ {id:'e24',tier:2,path:'both',text:"Une tempête violente s'abat sur la région, compliquant toutes les missions en cours.",
+  choices:[
+   {label:"Continuer la mission coûte que coûte",tag:"Tenace",eff:{endurance:4,fame:1,vigueur:-12}},
+   {label:"Mettre les civils à l'abri en priorité",eff:{lien:4,fame:2,vigueur:-8}},
+   {label:"Attendre que la tempête passe, quitte à perdre du temps",eff:{esprit:2,vigueur:2}},
+  ]},
+ {id:'e25',tier:0,path:'both',text:"Ton premier véritable combat à mort approche. La peur et l'excitation se mélangent.",
+  choices:[
+   {label:"Foncer sans réfléchir, porté par l'instinct",tag:"Instinct",eff:{combat:4,esprit:-2,vigueur:-10},fail:0.2,failEff:{vigueur:-16,esprit:-3},failText:"Le combat manque de mal tourner par manque de sang-froid."},
+   {label:"Appliquer scrupuleusement ce qu'on t'a enseigné",eff:{technique:3,combat:1,vigueur:-6}},
+   {label:"Prendre un instant pour respirer avant d'agir",eff:{esprit:3,combat:1,vigueur:-4}},
+  ]},
+ {id:'e26',tier:1,path:'both',text:"Au sein de ta brigade, une rivalité amicale se transforme peu à peu en vraie compétition.",
+  choices:[
+   {label:"Relever le défi avec sérieux",eff:{combat:2,technique:2,vigueur:-5}},
+   {label:"Transformer ça en entraînement collectif pour tout le monde",eff:{lien:4,technique:1,vigueur:-3}},
+   {label:"Laisser filer, ce n'est pas ta priorité",eff:{esprit:2,lien:-1}},
+  ]},
+ {id:'e27',tier:2,path:'both',text:"Un camarade proche tombe au combat. La nouvelle te frappe plus fort que tu ne l'aurais cru.",
+  choices:[
+   {label:"Te consacrer entièrement au deuil, quitte à t'arrêter un temps",eff:{esprit:3,lien:2,vigueur:6}},
+   {label:"Transformer ta peine en détermination froide",tag:"Endurcissement",eff:{combat:4,esprit:-2,vigueur:-6}},
+   {label:"T'appuyer sur le reste de ton escouade pour tenir",eff:{lien:5,esprit:1,vigueur:-2}},
+  ]},
+ {id:'e28',tier:0,path:'both',text:"Un enfant du village te demande innocemment si tu as peur de mourir.",
+  choices:[
+   {label:"Lui répondre honnêtement, sans rien cacher",eff:{esprit:2,lien:2}},
+   {label:"Le rassurer avec un mensonge bienveillant",eff:{lien:3,esprit:-1}},
+   {label:"Détourner la question avec humour",eff:{lien:1,esprit:1}},
+  ]},
+ {id:'e29',tier:1,path:'both',text:"Une lettre te parvient d'un lieu que tu croyais avoir laissé loin derrière toi.",
+  choices:[
+   {label:"La lire immédiatement",eff:{esprit:2,lien:2}},
+   {label:"La garder de côté pour plus tard, le cœur trop lourd",eff:{esprit:-1,endurance:1}},
+   {label:"La lire à voix haute devant ton escouade",eff:{lien:3,esprit:1}},
+  ]},
+ {id:'e30',tier:2,path:'both',text:"On te confie une mission dont l'issue pourrait changer durablement l'équilibre entre les deux camps.",
+  choices:[
+   {label:"Prendre tous les risques pour la faire réussir",tag:"Décisif",eff:{combat:4,fame:5,vigueur:-18},fail:0.22,failEff:{vigueur:-26,fame:-3},failText:"La mission échoue de justesse, à un cheveu du succès."},
+   {label:"Jouer la prudence et la méthode",eff:{technique:4,esprit:2,vigueur:-10}},
+   {label:"Impliquer tout ton entourage dans la décision",eff:{lien:4,esprit:2,vigueur:-8}},
+  ]},
+ {id:'e4b',tier:1,path:'both',brigade:true,text:"Deux brigades différentes te sollicitent en même temps pour rejoindre leurs rangs.",
+  choices:[
+   {label:"Rejoindre la Brigade d'Élite 🗡️",eff:{combat:3,vigueur:-2},setBrigade:'elite'},
+   {label:"Rejoindre la Brigade Renseignements 🕵️",eff:{esprit:3,vigueur:-2},setBrigade:'renseignements'},
+   {label:"Rejoindre la Brigade de Formation 📖",eff:{technique:2,lien:1,vigueur:-2},setBrigade:'formation'},
+   {label:"Décliner les deux offres pour l'instant",eff:{esprit:1}},
+  ]},
+ {id:'e31',tier:0,path:'both',text:"Sur le bord d'une route isolée, tu découvres un forgeron blessé, visiblement attaqué en pleine nuit.",
+  choices:[
+   {label:"Le secourir et rester jusqu'à ce qu'il soit hors de danger",tag:"Bienveillant",eff:{lien:3,esprit:1,vigueur:-5},
+    item:{icon:'⚔️',name:'Lame de la Gratitude',desc:"Reconnaissant, le forgeron te façonne une lame d'une qualité rare, bien au-dessus de la moyenne."}},
+   {label:"Le soigner rapidement puis reprendre ta route",eff:{esprit:1,vigueur:-2}},
+   {label:"Continuer ton chemin, ta mission ne peut attendre",eff:{esprit:-1}},
+  ]},
+ {id:'e32',tier:1,path:'pourfendeur',text:"Un vieux Pourfendeur à la retraite te recueille après une mission éprouvante et t'observe t'entraîner en silence.",
+  choices:[
+   {label:"Lui demander humblement de te corriger",tag:"Apprentissage",eff:{technique:3,esprit:1,vigueur:-3},
+    item:{icon:'📖',name:'Manuel de la Vieille Garde',desc:"Un carnet annoté de sa main, contenant des notes que plus personne n'enseigne aujourd'hui."}},
+   {label:"Le remercier pour l'hospitalité sans rien demander de plus",eff:{lien:2,esprit:1}},
+   {label:"Repartir dès que tes forces reviennent",eff:{endurance:1}},
+  ]},
+ {id:'e33',tier:2,path:'both',text:"En traversant des ruines abandonnées, tu tombes sur un coffre scellé par un sceau ancien.",
+  choices:[
+   {label:"Forcer le sceau malgré le danger évident",tag:"Très risqué",eff:{esprit:2,vigueur:-10},fail:0.3,failEff:{vigueur:-22},failText:"Le sceau libère un piège. Tu t'en sors, mais chèrement.",
+    item:{icon:'📿',name:"Amulette de l'Aube",desc:"Un bijou ancien, réputé protéger son porteur au moment où tout semble perdu."}},
+   {label:"Étudier le sceau avant d'agir prudemment",eff:{esprit:3,technique:1,vigueur:-4},
+    item:{icon:'📿',name:"Amulette de l'Aube",desc:"Un bijou ancien, réputé protéger son porteur au moment où tout semble perdu."}},
+   {label:"Laisser le coffre, certains secrets doivent le rester",eff:{esprit:1}},
+  ]},
+ {id:'e34',tier:1,path:'demon',text:"Un démon bien plus ancien que toi agonise, rattrapé par le soleil levant. Il te fixe avant de se désagréger.",
+  choices:[
+   {label:"Rester jusqu'à la fin, par une forme de respect",tag:"Étrange compassion",eff:{esprit:3,lien:1,vigueur:-2},
+    item:{icon:'🩸',name:'Fragment de Sang Ancien',desc:"Un reste de son sang, anormalement puissant, qu'il t'a légué avant de disparaître."}},
+   {label:"Profiter de sa faiblesse pour l'achever toi-même",tag:"Impitoyable",eff:{combat:3,fame:1,esprit:-1}},
+   {label:"Partir sans te retourner",eff:{esprit:-1}},
+  ]},
+ {id:'e35',tier:0,path:'both',text:"Un enfant perdu et en larmes te trouve au bord d'un chemin. Tu le raccompagnes jusqu'à sa famille, inquiète.",
+  choices:[
+   {label:"Refuser toute récompense et repartir",eff:{lien:3,esprit:1}},
+   {label:"Accepter le petit présent qu'ils insistent pour t'offrir",tag:"Souvenir",eff:{lien:2},
+    item:{icon:'🧿',name:"Porte-bonheur de l'enfant",desc:"Un modeste bijou tressé à la main, sans grande valeur, mais chargé d'une reconnaissance sincère."}},
+   {label:"Rester un moment partager leur repas avant de repartir",eff:{lien:4,vigueur:3}},
+  ]},
+ {id:'e36',tier:2,path:'pourfendeur',text:"Une ancienne Pilier, aujourd'hui retirée, te propose de reforger ta lame avec un minerai qu'elle garde depuis des années.",
+  choices:[
+   {label:"Accepter, quitte à risquer que la lame se brise dans le processus",tag:"Tout ou rien",eff:{technique:2,vigueur:-8},fail:0.2,failEff:{esprit:-3},failText:"Le minerai se fissure durant la forge. Une occasion perdue, mais une leçon retenue.",
+    item:{icon:'🗡️',name:'Lame Renouvelée',desc:"Reforgée dans un minerai rarissime, elle change légèrement de teinte selon ton état d'esprit."}},
+   {label:"Décliner poliment, ta lame actuelle te suffit",eff:{esprit:1,lien:1}},
+  ]},
+];
+
+/* ============================= STATE ============================= */
+let state = null;
+let settings = {sound:true};
+let screen = 'splash';
+let tmp = {}; // scratch for creation flow
+
+const DEFAULT_STATS = ()=>({combat:8,endurance:8,technique:8,esprit:8,lien:8,vigueur:100,fame:0});
+
+function newCharacter(data){
+  return {
+    id: 'c'+Date.now(),
+    name: data.name, gender: data.gender, family: data.family,
+    path: data.path, power: data.power, // breath or demon power id
+    brigade: null, romanceName: null, romanceBond: 0, mentorBond: 0,
+    tsuguko: false, secretClue: 0, inSecretBrigade:false,
+    rank: 0, day: 1, year: 1, turn: 0,
+    stats: DEFAULT_STATS(),
+    log: [], dons: [], usedEvents: [], items: [], flags: {}, pending: [], honor: 0, heat: 0, injury: null,
+    ended: false, endReason: null,
+  };
+}
+
+/* ============================= SOUND ============================= */
+let actx;
+function ac(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+function tone(freq,dur,type,gain,delay){
+  if(!settings.sound) return;
+  try{
+    const c = ac(); const o = c.createOscillator(); const g = c.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.value=0;
+    o.connect(g); g.connect(c.destination);
+    const t0 = c.currentTime+(delay||0);
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(gain||0.06,t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.start(t0); o.stop(t0+dur+0.02);
+  }catch(e){}
+}
+function sndClick(){ tone(320,0.08,'square',0.04); }
+function sndReveal(){ [440,520,600,700].forEach((f,i)=>tone(f,0.15,'triangle',0.05,i*0.06)); }
+function sndSuccess(){ [523,659,784,1046].forEach((f,i)=>tone(f,0.22,'sine',0.06,i*0.09)); }
+function sndFail(){ [300,260,210].forEach((f,i)=>tone(f,0.25,'sawtooth',0.05,i*0.09)); }
+function sndLegendary(){ [523,659,784,988,1318,1568].forEach((f,i)=>tone(f,0.35,'sine',0.07,i*0.09)); }
+
+/* ============================= STORAGE ============================= */
+async function saveState(){
+  try{ await window.storage.set('active-character', JSON.stringify(state), false); }catch(e){}
+}
+async function saveSettings(){
+  try{ await window.storage.set('settings', JSON.stringify(settings), false); }catch(e){}
+}
+async function archiveVoie(){
+  try{
+    let arr = [];
+    try{ const r = await window.storage.get('archive-voies', false); arr = r? JSON.parse(r.value):[]; }catch(e){ arr=[]; }
+    arr.unshift({name:state.name,path:state.path,rank:state.rank,fame:Math.round(state.stats.fame),year:state.year,endReason:state.endReason,power:state.power,brigade:state.brigade});
+    await window.storage.set('archive-voies', JSON.stringify(arr.slice(0,30)), false);
+  }catch(e){}
+}
+async function loadAll(){
+  try{ const r = await window.storage.get('settings', false); if(r) settings = JSON.parse(r.value); }catch(e){}
+  await loadBadges();
+  try{
+    const r = await window.storage.get('active-character', false);
+    if(r){
+      state = JSON.parse(r.value);
+      if(!state.dons) state.dons = [];
+      if(!state.family) state.family = 'ordinaire';
+      if(!state.usedEvents) state.usedEvents = [];
+      if(!state.items) state.items = [];
+      if(!state.flags) state.flags = {}; if(!state.pending) state.pending = []; if(state.honor===undefined) state.honor = 0; if(state.heat===undefined) state.heat = 0; if(state.injury===undefined) state.injury = null;
+      screen = state.ended ? 'splash' : 'home';
+    }
+  }catch(e){ state=null; }
+  render();
+}
+
+/* ============================= HELPERS ============================= */
+function weightedPick(list){
+  const total = list.reduce((s,x)=>s+x.w,0);
+  let r = Math.random()*total;
+  for(const x of list){ if(r<x.w) return x; r-=x.w; }
+  return list[0];
+}
+function rankName(){ return state.path==='pourfendeur' ? RANKS_P[state.rank] : RANKS_D[state.rank]; }
+function rankMax(){ return state.path==='pourfendeur' ? RANKS_P.length-1 : RANKS_D.length-1; }
+function powerObj(){ return state.path==='pourfendeur' ? BREATH_ICON[state.power] : POWER_ICON[state.power]; }
+function avatarIcon(){
+  if(state.path==='demon') return state.gender==='F' ? '👹' : '👺';
+  return state.gender==='F' ? '👩' : '🧑';
+}
+function powerScore(){
+  const s = state.stats;
+  return Math.round((s.combat+s.endurance+s.technique+s.esprit+s.lien)*3.4 + state.stats.fame*1.2);
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function applyEff(eff, useFamilyMult){
+  if(!eff) return;
+  const s = state.stats;
+  const mult = (useFamilyMult && state.family && FAM_ICON[state.family]) ? (FAM_ICON[state.family].mult||{}) : {};
+  ['combat','endurance','technique','esprit','lien'].forEach(k=>{
+    if(eff[k]!==undefined){
+      let v = eff[k];
+      if(mult[k] && v>0) v = v*mult[k];
+      s[k] = clamp(s[k]+v,0,150);
+    }
+  });
+  if(eff.vigueur!==undefined) s.vigueur = clamp(s.vigueur+eff.vigueur,0,100);
+  if(eff.fame!==undefined){
+    let v = eff.fame;
+    if(mult.fame && v>0) v = v*mult.fame;
+    s.fame = clamp(s.fame+v,0,999);
+  }
+}
+function rankThreshold(rank){ return 22 + rank*16; }
+function statAvg(){ const s=state.stats; return (s.combat+s.endurance+s.technique+s.esprit+s.lien)/5; }
+
+const STAT_LABELS = {combat:'le Combat',endurance:"l'Endurance",technique:'la Technique',esprit:"l'Esprit",lien:'les liens',fame:'la Renommée',vigueur:'la vigueur'};
+function capFirst(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function effSummary(eff){
+  if(!eff) return '';
+  const pos=[], neg=[];
+  Object.keys(STAT_LABELS).forEach(k=>{
+    if(eff[k]===undefined) return;
+    if(eff[k]>0) pos.push(STAT_LABELS[k]);
+    else if(eff[k]<0) neg.push(STAT_LABELS[k]);
+  });
+  const parts = [];
+  if(pos.length) parts.push(capFirst(pos.join(' et ')) + ' progresse' + (pos.length>1?'nt':''));
+  if(neg.length) parts.push(capFirst(neg.join(' et ')) + ' diminue' + (neg.length>1?'nt':''));
+  if(parts.length===0) return '';
+  return parts.join(', tandis que ') + '.';
+}
+
+/* ============================= CONSÉQUENCES ============================= */
+const cap = s=>s.charAt(0).toUpperCase()+s.slice(1);
+const LEX = {"hero": "pourfendeur", "dark": "demon", "foe": "un démon", "foes": "des démons", "heroOrg": "l'Ordre", "heroLead": "ton Pilier", "squad": "ton escouade", "weapon": "ta lame", "place": "un village", "darkLead": "une Lune", "hunters": "des Pourfendeurs", "darkStart": "e2d", "darkTest": "e7d"};
+const AMBUSH_ID = 'f_ambush';
+const AUTO_HONOR = {'Bienveillant':2,'Loyauté':2,'Sacrifice':3,'Franc':1,'Étrange compassion':1,"Fragment d'humanité":2,'Apprentissage':1,'Souvenir':1,'Impitoyable':-2,'Calcul':-1,'Intimidant':-2,'Instinct':-1,'Impressionner':-1};
+const AUTO_HEAT = {'Risqué':1,'Très risqué':1,'Audacieux':1,'Intimidant':1,'Impitoyable':1,'Impressionner':1,'Décisif':1};
+const AUTO_FLAG = {'Bienveillant':'kind','Loyauté':'loyal','Sacrifice':'selfless','Impitoyable':'ruthless','Intimidant':'ruthless','Calcul':'schemer'};
+
+function repLabel(){
+  const h = state.honor||0;
+  return h>=8 ? '🌟 Réputation exemplaire' : h>=4 ? '🤝 Réputation honorable' : h<=-8 ? '🩸 Réputation sanglante' : h<=-4 ? '⚠️ Réputation redoutée' : '🌫️ Réputation discrète';
+}
+function consequenceBanner(){
+  const parts = [];
+  if(state.injury) parts.push(`<p class="small" style="color:var(--danger);margin:0 0 6px;">🩹 Blessé — encore ${state.injury.left} chapitre${state.injury.left>1?'s':''} de convalescence. Les choix risqués sont plus dangereux.</p>`);
+  if((state.heat||0)>=3) parts.push(`<p class="small" style="color:var(--gold);margin:0 0 6px;">👁️ Tu as trop attiré l'attention : une embuscade n'est plus très loin.</p>`);
+  if(state.pending && state.pending.length) parts.push(`<p class="small" style="margin:0 0 6px;">⏳ Tes décisions passées ne sont pas oubliées : des suites se préparent.</p>`);
+  parts.push(`<p class="small" style="margin:0 0 8px;">${repLabel()}</p>`);
+  return parts.join('');
+}
+function applyConsequences(ev, choice, failed){
+  if(!state.flags) state.flags = {};
+  if(!state.pending) state.pending = [];
+  if(state.honor===undefined) state.honor = 0;
+  if(state.heat===undefined) state.heat = 0;
+  const msgs = [];
+  const eff = choice.eff || {};
+  let dh = choice.honor;
+  if(dh===undefined){
+    dh = AUTO_HONOR[choice.tag];
+    if(dh===undefined) dh = (eff.lien||0)>=3 ? 1 : ((eff.lien||0)<0 ? -1 : 0);
+  }
+  if(dh){ state.honor = clamp(state.honor+dh,-20,20); msgs.push(dh>0 ? 'Ta réputation gagne en droiture.' : "Ta réputation s'assombrit."); }
+  let dht = choice.heat;
+  if(dht===undefined){ dht = AUTO_HEAT[choice.tag]||0; if((eff.fame||0)>=3) dht += 1; }
+  if(dht>0) state.heat += dht;
+  else if(dht<0) state.heat = Math.max(0,state.heat+dht);
+  else if(state.turn%2===0 && state.heat>0) state.heat--;
+  const af = AUTO_FLAG[choice.tag]; if(af) state.flags[af] = state.turn;
+  [].concat(choice.flag||[]).forEach(f=>{ state.flags[f] = state.turn; });
+  [].concat(choice.unflag||[]).forEach(f=>{ delete state.flags[f]; });
+  if(choice.mentor) state.mentorBond = clamp(state.mentorBond+choice.mentor,0,100);
+  if(choice.romance && state.romanceName) state.romanceBond = clamp(state.romanceBond+choice.romance,0,100);
+  if(choice.follow){ state.pending.push({id:choice.follow.id, due: state.turn+(choice.follow.in||3)}); msgs.push('Ce choix aura des suites...'); }
+  if(failed || choice.injury){
+    state.injury = {left: Math.max(3, state.injury ? state.injury.left : 0)};
+    msgs.push('🩹 Tu es blessé : quelques chapitres de convalescence, et un risque accru.');
+  } else if(state.injury){
+    state.injury.left--;
+    applyEff({vigueur:-3});
+    if(state.injury.left<=0){ state.injury = null; msgs.push('Tu es enfin rétabli.'); }
+  }
+  if(state.honor>=5) applyEff({lien:1}); else if(state.honor<=-5) applyEff({combat:1,lien:-1});
+  return msgs.length ? ' '+msgs.join(' ') : '';
+}
+function flagOK(e){
+  const f = state.flags||{};
+  if(e.requires && !([].concat(e.requires)).every(x=>f[x]!==undefined)) return false;
+  if(e.forbids && ([].concat(e.forbids)).some(x=>f[x]!==undefined)) return false;
+  return true;
+}
+
+function buildPack(L){
+  const H = L.hero, D = L.dark;
+  return [
+ /* ---------- Chaînes : mises en place ---------- */
+ {id:'c_survivor',tier:0,path:'both',text:`En fouillant les environs après une mission, tu découvres un survivant gravement blessé, adossé à un mur. Il te supplie de ne pas le laisser seul dans le noir.`,
+  choices:[
+   {label:`Le soigner et rester à ses côtés jusqu'à l'aube`,tag:'Bienveillant',eff:{lien:3,vigueur:-8},flag:'saved_survivor',follow:{id:'f_survivor_thanks',in:3}},
+   {label:`Lui laisser de l'eau et poursuivre ta mission`,eff:{esprit:1,vigueur:-1},honor:-1,flag:'left_survivor',follow:{id:'f_survivor_guilt',in:3}},
+   {label:`L'interroger durement avant de l'aider`,tag:'Intimidant',eff:{esprit:2,combat:1},flag:'grilled_survivor',follow:{id:'f_survivor_rumor',in:2}},
+  ]},
+ {id:'c_debt',tier:1,path:'both',text:`Un intermédiaire discret te propose du matériel et des provisions de qualité, à crédit. En échange, il se réserve le droit de te demander un service, plus tard.`,
+  choices:[
+   {label:`Accepter le marché`,eff:{combat:2,endurance:2,vigueur:6},flag:'in_debt',follow:{id:'f_debt_due',in:4}},
+   {label:`Refuser poliment : tu préfères ne rien devoir à personne`,eff:{esprit:2},honor:1},
+   {label:`Accepter, avec l'intention de ne jamais payer`,tag:'Calcul',eff:{combat:3,endurance:2,vigueur:6},flag:'debt_cheat',follow:{id:'f_debt_wrath',in:4}},
+  ]},
+
+ /* ---------- Suites différées (onlyFollow) ---------- */
+ {id:'f_survivor_thanks',onlyFollow:true,text:`Le survivant que tu as soigné cette nuit-là t'a finalement retrouvé. Il n'est pas venu les mains vides.`,
+  choices:[
+   {label:`Accepter son cadeau avec gratitude`,eff:{lien:2,fame:2},item:{icon:'🧿',name:'Talisman du Survivant',desc:`Un modeste porte-bonheur offert par celui que tu as sauvé. On dit qu'il protège ceux qui le méritent.`}},
+   {label:`Refuser, mais accepter son amitié`,eff:{lien:4,esprit:1},honor:1,flag:'ally_survivor'},
+   {label:`Lui demander de parler de toi autour de lui`,eff:{fame:4,lien:-1},honor:-1},
+  ]},
+ {id:'f_survivor_guilt',onlyFollow:true,text:`Une rumeur circule : on t'accuse d'avoir abandonné un blessé en pleine nuit. Quelqu'un finit par te le dire en face.`,
+  choices:[
+   {label:`Assumer ta décision devant tout le monde`,tag:'Franc',eff:{esprit:2,fame:-1}},
+   {label:`Nier en bloc`,eff:{fame:1},fail:0.4,failEff:{lien:-4,fame:-3},failText:`Un témoin contredit ta version. Ta parole perd tout son poids.`,flag:'liar'},
+   {label:`Réparer en aidant la famille du blessé`,eff:{lien:3,vigueur:-6,esprit:1},honor:2},
+  ]},
+ {id:'f_survivor_rumor',onlyFollow:true,text:`L'information que tu as arrachée au survivant se révèle exacte. Mais il t'en veut, et il n'est pas le genre à oublier.`,
+  choices:[
+   {label:`Exploiter l'information immédiatement`,tag:'Risqué',eff:{combat:3,fame:3,vigueur:-8},fail:0.25,failEff:{vigueur:-14},failText:`L'information était incomplète : tu tombes dans un piège.`},
+   {label:`La transmettre à tes supérieurs`,eff:{esprit:2,fame:2}},
+   {label:`La garder secrète, pour plus tard`,eff:{esprit:3},flag:'secret_info'},
+  ]},
+ {id:'f_debt_due',onlyFollow:true,text:`Le moment est venu : l'intermédiaire réclame le service convenu. Il s'agit de transporter un colis sans poser de questions.`,
+  choices:[
+   {label:`Honorer ta dette sans discuter`,eff:{lien:1,fame:2,vigueur:-6},honor:2,unflag:'in_debt'},
+   {label:`Négocier une autre contrepartie`,eff:{esprit:3,vigueur:-2},fail:0.3,failEff:{fame:-2,esprit:-1},failText:`Le créancier le prend mal. L'affaire se règle à tes dépens.`},
+   {label:`Disparaître sans laisser d'adresse`,tag:'Calcul',eff:{endurance:1},honor:-2,heat:2,flag:'debt_cheat',follow:{id:'f_debt_wrath',in:3}},
+  ]},
+ {id:'f_debt_wrath',onlyFollow:true,text:`Les hommes du créancier t'attendent à la sortie. Ils n'ont pas l'air d'être là pour discuter.`,
+  choices:[
+   {label:`Les affronter`,tag:'Risqué',eff:{combat:4,fame:2,vigueur:-12},fail:0.35,failEff:{vigueur:-20,fame:-3},failText:`Ils étaient plus nombreux que prévu.`},
+   {label:`Payer le double, la rage au ventre`,eff:{esprit:2,vigueur:-2,fame:-1},unflag:'debt_cheat'},
+   {label:`Fuir par les toits`,eff:{endurance:3,vigueur:-6},heat:1},
+  ]},
+ {id:'f_rival_return',onlyFollow:true,text:`Le rival avec qui tu t'es mesuré est de retour. Plus fort, et avec un respect nouveau dans le regard.`,
+  choices:[
+   {label:`Lui proposer de s'entraîner ensemble`,eff:{technique:3,lien:3,vigueur:-5},flag:'rival_friend'},
+   {label:`Accepter une revanche officielle`,tag:'Risqué',eff:{combat:4,fame:3,vigueur:-10},fail:0.25,failEff:{vigueur:-16,fame:-2},failText:`La revanche tourne en sa faveur. Tu apprends durement.`},
+   {label:`Le tenir à distance`,eff:{esprit:2}},
+  ]},
+ {id:'f_rival_grudge',onlyFollow:true,text:`Celui dont tu as ignoré — ou aggravé — la provocation ne l'a pas oubliée. Il te cherche des ennuis, devant tout le monde.`,
+  choices:[
+   {label:`Garder ton sang-froid`,eff:{esprit:3,fame:1}},
+   {label:`Répondre sur le même ton`,tag:'Audacieux',eff:{combat:3,fame:2,lien:-1}},
+   {label:`Demander à un supérieur d'intervenir`,eff:{esprit:1,lien:-1}},
+  ]},
+ {id:'f_mentor_pride',onlyFollow:true,path:H,text:`${cap(L.heroLead)} t'a observé en silence depuis un moment. Il a décidé de te confier quelque chose que peu de gens reçoivent.`,
+  choices:[
+   {label:`Accepter sa leçon, aussi exigeante soit-elle`,eff:{technique:4,vigueur:-8},mentor:12},
+   {label:`Lui demander plutôt un conseil sur la voie à suivre`,eff:{esprit:3,lien:2},mentor:6},
+   {label:`Décliner : tu veux progresser seul`,eff:{endurance:2},mentor:-8,flag:'lone_wolf'},
+  ]},
+ {id:'f_romance_test',onlyFollow:true,text:`Votre relation naissante est mise à l'épreuve : une vieille rancune, une rumeur, ou simplement la distance qui s'installe.`,
+  choices:[
+   {label:`En parler franchement, face à face`,eff:{lien:4,esprit:1},romance:10},
+   {label:`Défendre votre relation devant les autres`,tag:'Audacieux',eff:{lien:2,fame:1,combat:1},romance:6},
+   {label:`Prendre de la distance pour te protéger`,eff:{esprit:2,lien:-2},romance:-10},
+  ]},
+ {id:'f_romance_vow',onlyFollow:true,text:`Tu avais évoqué un avenir à deux. L'occasion de le concrétiser se présente, mais elle aurait un prix pour ta progression.`,
+  choices:[
+   {label:`Choisir ta partenaire, quitte à ralentir ta progression`,eff:{lien:6,vigueur:6},romance:15,honor:1,flag:'vow_kept'},
+   {label:`Lui demander de t'attendre encore`,eff:{combat:2,esprit:1},romance:-8},
+   {label:`Promettre sans rien changer`,eff:{fame:2},romance:-4,honor:-1},
+  ]},
+ {id:'f_ambush',onlyFollow:true,text:`On t'a trop remarqué. Une embuscade t'attend, orchestrée par ceux dont tu as attiré l'attention.`,
+  choices:[
+   {label:`Combattre en première ligne`,tag:'Risqué',eff:{combat:4,fame:3,vigueur:-14},fail:0.3,failEff:{vigueur:-22},failText:`L'embuscade te coûte cher.`},
+   {label:`Rompre le combat et disparaître`,eff:{endurance:3,vigueur:-6},heat:-2},
+   {label:`Retourner l'embuscade par la ruse`,eff:{esprit:4,technique:2,vigueur:-8},fail:0.25,failEff:{vigueur:-16},failText:`Ta ruse est percée à jour.`},
+  ]},
+ {id:'f_traitor_return',onlyFollow:true,text:`Celui dont tu as découvert la trahison — et ce que tu en as fait — refait surface. Il détient désormais quelque chose contre toi, ou à ton sujet.`,
+  choices:[
+   {label:`L'affronter une bonne fois pour toutes`,tag:'Risqué',eff:{combat:4,fame:3,vigueur:-12},fail:0.3,failEff:{vigueur:-20,lien:-3},failText:`Il était mieux préparé que prévu.`},
+   {label:`Lui offrir une chance de se racheter`,eff:{lien:3,esprit:2},honor:2,flag:'traitor_redeemed'},
+   {label:`Le dénoncer publiquement`,eff:{fame:3,esprit:1,lien:-2},honor:-1},
+  ]},
+ {id:'f_comrade_echo',onlyFollow:true,text:`Des semaines après la perte de ton camarade, sa famille te fait chercher. Ils veulent savoir comment cela s'est passé.`,
+  choices:[
+   {label:`Aller à leur rencontre avec sincérité`,eff:{lien:4,esprit:2},honor:2},
+   {label:`Leur envoyer quelques mots à distance`,eff:{esprit:1}},
+   {label:`L'éviter : la douleur est trop fraîche`,eff:{esprit:-1,endurance:1}},
+  ]},
+ {id:'f_child_help',onlyFollow:true,text:`L'enfant que tu as croisé il y a quelque temps t'a reconnu au milieu de la foule. Il court vers toi, essoufflé : il a vu quelque chose de louche près d'ici.`,
+  choices:[
+   {label:`L'écouter attentivement`,eff:{esprit:3,vigueur:6},flag:'warned'},
+   {label:`Lui demander de te guider sur place`,tag:'Risqué',eff:{combat:2,fame:2,vigueur:-6},fail:0.25,failEff:{vigueur:-12},failText:`Le danger était plus réel que prévu.`},
+   {label:`Le renvoyer chez lui : c'est trop dangereux`,eff:{lien:1,esprit:1},honor:1},
+  ]},
+ {id:'f_bloodlust',onlyFollow:true,path:D,text:`La soif qui t'a poussé à frapper sans retenue ne s'apaise plus. Tes sens sont sur le qui-vive en permanence.`,
+  choices:[
+   {label:`Te rationner pour reprendre le contrôle`,eff:{esprit:3,vigueur:-6}},
+   {label:`Céder à nouveau, sans limite`,tag:'Instinct',eff:{combat:4,vigueur:8},honor:-2,heat:1},
+   {label:`Chercher un moyen de canaliser cette faim`,eff:{technique:3,esprit:2,vigueur:-4}},
+  ]},
+ {id:'f_spared_return',onlyFollow:true,path:D,text:`La personne que tu as épargnée t'a retrouvé. Elle hésite entre le remerciement et la peur.`,
+  choices:[
+   {label:`L'écouter`,eff:{lien:3,esprit:2},flag:'spared_ally'},
+   {label:`La chasser pour de bon`,tag:'Impitoyable',eff:{combat:2,vigueur:2}},
+   {label:`La laisser partir une seconde fois`,eff:{esprit:2,lien:1},honor:1},
+  ]},
+ {id:'f_darklead_test',onlyFollow:true,path:D,text:`${cap(L.darkLead)} te convoque à nouveau. Cette fois, ce n'est pas ta force qui est mise à l'épreuve, mais ta loyauté.`,
+  choices:[
+   {label:`Jurer allégeance sans réserve`,eff:{fame:3,esprit:-1,lien:-1},honor:-1},
+   {label:`Répondre avec une loyauté mesurée`,eff:{esprit:3,fame:1}},
+   {label:`Proposer un service concret pour prouver ta valeur`,eff:{combat:3,fame:2,vigueur:-8},fail:0.25,failEff:{vigueur:-14,fame:-2},failText:`La mission tourne mal et ton supérieur n'apprécie pas l'échec.`},
+  ]},
+ {id:'f_hunters_close',onlyFollow:true,path:D,text:`${cap(L.hunters)} sont revenus, mieux préparés et en plus grand nombre. Ils ont retrouvé ta trace.`,
+  choices:[
+   {label:`Leur tendre un piège`,eff:{esprit:3,combat:2,vigueur:-8},fail:0.25,failEff:{vigueur:-16},failText:`Ils ont flairé le piège et t'ont pris à revers.`},
+   {label:`Changer de territoire pour de bon`,eff:{endurance:3,esprit:1},heat:-2},
+   {label:`Les affronter, quitte à y laisser des plumes`,tag:'Risqué',eff:{combat:5,fame:3,vigueur:-16},fail:0.3,failEff:{vigueur:-24,fame:-2},failText:`Le combat tourne mal.`},
+  ]},
+ {id:'f_human_return',onlyFollow:true,path:D,text:`L'humain qui t'avait parlé sans peur t'attend près du vieux puits, un paquet de nourriture à la main. Mais quelqu'un l'a suivi.`,
+  choices:[
+   {label:`Le protéger de ceux qui le suivent`,tag:'Sacrifice',eff:{lien:4,combat:2,vigueur:-10},fail:0.3,failEff:{vigueur:-16},failText:`Tu le sauves, mais pas sans y laisser des forces.`},
+   {label:`Disparaître avant d'être repéré`,eff:{esprit:2,endurance:1},honor:-1},
+   {label:`Te servir de lui comme appât`,tag:'Calcul',eff:{combat:3,esprit:2,lien:-3}},
+  ]},
+ {id:'f_squad_rivalry',onlyFollow:true,path:H,text:`${cap(L.squad)} est en froid avec une unité rivale depuis votre dernière démonstration. La tension monte à l'approche d'une mission commune.`,
+  choices:[
+   {label:`Proposer un entraînement commun pour apaiser les tensions`,eff:{lien:4,technique:2,vigueur:-5}},
+   {label:`Faire cavalier seul pendant la mission`,tag:'Audacieux',eff:{combat:3,fame:2,lien:-2}},
+   {label:`Rester concentré sur ta tâche et ignorer la rivalité`,eff:{esprit:2,technique:1}},
+  ]},
+ {id:'f_retired_visit',onlyFollow:true,path:H,text:`Le vieux guerrier à la retraite que tu as écouté t'envoie un message : il a une dernière leçon à transmettre, mais il exige quelque chose en retour.`,
+  choices:[
+   {label:`Accepter son marché`,eff:{technique:4,esprit:2,vigueur:-8},flag:'old_pact',item:{icon:'📘',name:'Dernière Leçon du Vieux Maître',desc:`Un enseignement rare, arraché à la mémoire d'un vétéran qui ne l'avait jamais transmis à personne.`}},
+   {label:`Négocier ses conditions`,eff:{esprit:3,technique:1}},
+   {label:`Décliner poliment`,eff:{esprit:1,lien:-1}},
+  ]},
+
+ /* ---------- Événements déclenchés par tes choix passés ---------- */
+ {id:'i_team_support',tier:[1,2],path:'both',requires:'team_player',text:`Au pire moment, tes camarades se souviennent que tu as toujours joué collectif. Ils viennent te proposer leur aide.`,
+  choices:[
+   {label:`Accepter leur aide sans hésiter`,eff:{vigueur:15,lien:3}},
+   {label:`Les mettre à contribution sur un projet commun`,eff:{technique:3,lien:4,vigueur:-4}},
+   {label:`Refuser par orgueil`,eff:{combat:1,lien:-3}},
+  ]},
+ {id:'i_lone_price',tier:[1,2],path:'both',requires:'lone_wolf',text:`Face à un coup dur, tu réalises que personne ne viendra t'aider : tu as trop souvent travaillé seul.`,
+  choices:[
+   {label:`Serrer les dents et encaisser seul`,eff:{endurance:4,vigueur:-12}},
+   {label:`Demander enfin de l'aide, à contrecœur`,eff:{lien:3,esprit:2,vigueur:-4}},
+   {label:`Tirer la leçon et changer d'attitude`,eff:{esprit:3,lien:2},unflag:'lone_wolf',flag:'team_player'},
+  ]},
+ {id:'i_kind_reward',tier:[1,2],path:'both',requires:'kind',text:`Quelqu'un à qui tu as rendu service autrefois te rend la pareille, au moment où tu t'y attendais le moins.`,
+  choices:[
+   {label:`Accepter avec reconnaissance`,eff:{vigueur:12,lien:3,fame:2}},
+   {label:`Lui demander un renseignement précieux`,eff:{esprit:4,fame:1}},
+   {label:`Refuser : tu n'attendais rien en retour`,eff:{lien:2,esprit:2},honor:1},
+  ]},
+ {id:'i_ruthless_nightmare',tier:[1,2],path:'both',requires:'ruthless',text:`Tes méthodes impitoyables reviennent te hanter : un témoin te reconnaît et parle de toi comme d'un monstre.`,
+  choices:[
+   {label:`Assumer pleinement ta réputation`,eff:{combat:2,fame:2,lien:-3},heat:1},
+   {label:`Chercher à réparer le mal fait`,eff:{lien:3,esprit:2,vigueur:-6},honor:3,unflag:'ruthless'},
+   {label:`Faire taire le témoin`,tag:'Impitoyable',eff:{combat:2,fame:-3},heat:2},
+  ]},
+ {id:'i_schemer_exposed',tier:[1,2],path:'both',requires:'schemer',text:`Une de tes manigances est mise au jour. On te demande des explications devant tout le monde.`,
+  choices:[
+   {label:`Mentir encore, avec aplomb`,eff:{esprit:2},fail:0.5,failEff:{fame:-5,lien:-4},failText:`Le mensonge s'effondre. Plus personne ne te fait confiance.`},
+   {label:`Avouer et assumer les conséquences`,tag:'Franc',eff:{esprit:3,fame:-2},honor:2,unflag:'schemer'},
+   {label:`Retourner l'accusation contre un autre`,eff:{esprit:2,lien:-4},heat:1},
+  ]},
+ {id:'i_loyal_call',tier:[1,2],path:'both',requires:'loyal',text:`Un camarade pour qui tu t'es engagé autrefois t'appelle à l'aide à son tour. Mais cela tombe au pire moment.`,
+  choices:[
+   {label:`Tout abandonner pour le rejoindre`,tag:'Loyauté',eff:{lien:5,vigueur:-10},fail:0.2,failEff:{vigueur:-14},failText:`Le trajet est éprouvant, mais tu arrives à temps.`},
+   {label:`L'aider à distance, avec les moyens du bord`,eff:{lien:2,esprit:2}},
+   {label:`Lui dire que tu ne peux pas, cette fois`,eff:{lien:-3,combat:1}},
+  ]},
+ {id:'i_selfless_honor',tier:[1,2],path:'both',requires:'selfless',text:`Le récit de ton sacrifice a fait le tour des tavernes. Des inconnus viennent te saluer.`,
+  choices:[
+   {label:`Accueillir cet hommage avec humilité`,eff:{fame:3,lien:3}},
+   {label:`En profiter pour obtenir une faveur`,eff:{fame:4,esprit:1},honor:-1},
+   {label:`Fuir les honneurs et te remettre au travail`,eff:{technique:2,esprit:2}},
+  ]},
+ {id:'i_apprentice',tier:[1,2],path:'both',requires:'has_apprentice',text:`Le novice que tu as pris sous ton aile t'a surpris : il a progressé bien plus vite que prévu.`,
+  choices:[
+   {label:`Le féliciter devant les autres`,eff:{lien:4,fame:2}},
+   {label:`Lui confier une vraie responsabilité`,eff:{lien:2,esprit:3},fail:0.2,failEff:{lien:-2,vigueur:-6},failText:`Il échoue, et tu en assumes la responsabilité.`},
+   {label:`Lui rappeler qu'il lui reste beaucoup à apprendre`,eff:{esprit:1,lien:-1}},
+  ]},
+
+ /* ---------- Incidents aléatoires : route héroïque ---------- */
+ {id:'ih_escort',inc:true,tier:[0,1],path:H,text:`On te confie l'escorte d'un convoi de civils à travers un secteur où rôdent ${L.foes}.`,
+  choices:[
+   {label:`Marcher en tête, l'arme à la main`,tag:'Risqué',eff:{combat:3,fame:2,vigueur:-8},fail:0.25,failEff:{vigueur:-16,lien:-2},failText:`Une attaque surprise sème la panique dans le convoi.`},
+   {label:`Répartir des guetteurs parmi les civils`,eff:{esprit:3,lien:2,vigueur:-4},flag:'protector'},
+   {label:`Choisir un chemin détourné, plus long mais plus sûr`,eff:{endurance:3,esprit:1,vigueur:-6}},
+  ]},
+ {id:'ih_novice',inc:true,tier:[1,2],path:H,text:`Un jeune novice s'accroche à tes pas et te supplie de lui apprendre ce que tu sais.`,
+  choices:[
+   {label:`Le prendre sous ton aile`,tag:'Apprentissage',eff:{lien:3,esprit:2,vigueur:-5},flag:'has_apprentice'},
+   {label:`Lui conseiller de retourner à ses études`,eff:{esprit:1}},
+   {label:`Le chasser sèchement`,tag:'Intimidant',eff:{combat:1}},
+  ]},
+ {id:'ih_haunted',inc:true,tier:[0,1,2],path:H,text:`Un lieu réputé hanté : les habitants refusent d'y retourner depuis plusieurs semaines.`,
+  choices:[
+   {label:`Y passer la nuit pour comprendre`,tag:'Risqué',eff:{esprit:3,technique:2,vigueur:-10},fail:0.3,failEff:{vigueur:-18,esprit:-2},failText:`Quelque chose te frappe dans le noir. Tu t'en sors, secoué.`},
+   {label:`Interroger les anciens du coin`,eff:{esprit:2,lien:2}},
+   {label:`Déclarer l'endroit dangereux et passer ton chemin`,eff:{esprit:1,vigueur:2}},
+  ]},
+ {id:'ih_inspection',inc:true,tier:[1,2],path:H,text:`${cap(L.heroLead)} annonce une inspection surprise de ${L.squad}. Tout doit être en ordre.`,
+  choices:[
+   {label:`Tout passer en revue, nuit blanche comprise`,eff:{technique:2,esprit:2,vigueur:-8},mentor:4},
+   {label:`Cacher les défauts plutôt que les corriger`,tag:'Calcul',eff:{esprit:1},fail:0.35,failEff:{fame:-3,esprit:-2},failText:`L'inspecteur découvre la supercherie. L'humiliation est publique.`},
+   {label:`Avouer tes manquements avant l'inspection`,tag:'Franc',eff:{esprit:2,fame:-1},mentor:3},
+  ]},
+ {id:'ih_plague',inc:true,tier:[0,1],path:H,text:`Une étrange maladie frappe ${L.place}. Les habitants ont peur et les rumeurs vont bon train.`,
+  choices:[
+   {label:`Soigner les malades en première ligne`,tag:'Bienveillant',eff:{lien:3,fame:2,vigueur:-10},fail:0.2,failEff:{vigueur:-14},failText:`Tu attrapes le mal à ton tour.`},
+   {label:`Mettre le village en quarantaine`,eff:{esprit:3,fame:1,vigueur:-4}},
+   {label:`Faire rapport et attendre des renforts`,eff:{esprit:1,vigueur:2}},
+  ]},
+ {id:'ih_tournament',inc:true,tier:[1,2],path:H,text:`Une unité alliée t'invite à un tournoi amical, devant les hauts gradés.`,
+  choices:[
+   {label:`Participer à fond`,tag:'Audacieux',eff:{combat:3,fame:3,vigueur:-8},fail:0.2,failEff:{vigueur:-12,fame:-1},failText:`Un coup mal placé t'envoie à l'infirmerie.`},
+   {label:`Y aller en simple observateur`,eff:{esprit:2,technique:1}},
+   {label:`Proposer d'organiser l'événement toi-même`,eff:{lien:3,fame:2,vigueur:-5}},
+  ]},
+
+ /* ---------- Incidents aléatoires : route sombre ---------- */
+ {id:'id_territory',inc:true,tier:[0,1],path:D,text:`Un autre prédateur empiète sur ton territoire de chasse. Il ne compte pas partir.`,
+  choices:[
+   {label:`Le défier directement`,tag:'Risqué',eff:{combat:4,fame:2,vigueur:-10},fail:0.3,failEff:{vigueur:-18,fame:-2},failText:`Il est plus fort que prévu. Tu perds du terrain.`},
+   {label:`Négocier un partage`,eff:{esprit:3,lien:1,vigueur:-2}},
+   {label:`Lui tendre un piège`,tag:'Calcul',eff:{esprit:3,technique:2,vigueur:-5}},
+  ]},
+ {id:'id_human_friend',inc:true,tier:[0,1,2],path:D,text:`Un humain, par pure naïveté, t'adresse la parole sans peur. Il croit voir en toi quelqu'un d'autre.`,
+  choices:[
+   {label:`Jouer le jeu, le temps d'une conversation`,eff:{lien:3,esprit:2},flag:'human_bond',follow:{id:'f_human_return',in:4}},
+   {label:`Le dévorer sans hésiter`,tag:'Impitoyable',eff:{combat:3,vigueur:8}},
+   {label:`Disparaître avant d'être tenté`,eff:{esprit:2,vigueur:-2}},
+  ]},
+ {id:'id_deserter',inc:true,tier:[1,2],path:D,text:`On t'ordonne de traquer un déserteur de ton propre camp. Il te supplie de ne pas le livrer.`,
+  choices:[
+   {label:`L'exécuter sans état d'âme`,tag:'Impitoyable',eff:{fame:3,combat:2}},
+   {label:`Le ramener vivant à ses supérieurs`,eff:{fame:2,esprit:2,vigueur:-5}},
+   {label:`Le laisser fuir et mentir sur sa mort`,tag:'Calcul',eff:{esprit:3,lien:2},heat:1},
+  ]},
+ {id:'id_mark',inc:true,tier:[1,2],path:D,text:`Ton pouvoir change : quelque chose de nouveau, d'instable, remonte du plus profond de toi.`,
+  choices:[
+   {label:`Le laisser s'exprimer pleinement`,tag:'Risqué',eff:{combat:5,technique:2,vigueur:-8},fail:0.3,failEff:{vigueur:-16,esprit:-3},failText:`Tu perds le contrôle quelques instants. Cela laisse des traces.`},
+   {label:`Le canaliser avec méthode`,eff:{technique:4,esprit:2,vigueur:-6}},
+   {label:`Le réprimer de toutes tes forces`,eff:{esprit:3,endurance:2,vigueur:-4}},
+  ]},
+ {id:'id_feast',inc:true,tier:[0,1],path:D,text:`Un festin sans risque apparent s'offre à toi : une caravane isolée, sans escorte. Trop beau pour être vrai.`,
+  choices:[
+   {label:`Foncer : la faim ne peut pas attendre`,tag:'Instinct',eff:{combat:3,vigueur:12},fail:0.3,failEff:{vigueur:-10,fame:-2},failText:`C'était un piège tendu par ${L.hunters}.`},
+   {label:`Observer longuement avant d'agir`,eff:{esprit:3,technique:1,vigueur:4}},
+   {label:`Passer ton chemin : l'ombre d'un piège te suffit`,eff:{esprit:2}},
+  ]},
+ {id:'id_order',inc:true,tier:[1,2],path:D,text:`Ton supérieur t'ordonne d'abattre des témoins qui ne représentent aucune menace réelle.`,
+  choices:[
+   {label:`Obéir sans discuter`,tag:'Impitoyable',eff:{fame:3,combat:2,esprit:-2}},
+   {label:`Désobéir en secret, quitte à le payer plus tard`,eff:{esprit:2,lien:2},honor:2,heat:1,flag:'disobeyed'},
+   {label:`Discuter l'ordre et proposer une alternative`,eff:{esprit:3,fame:1},fail:0.3,failEff:{fame:-3,vigueur:-6},failText:`Ton supérieur ne tolère pas la discussion.`},
+  ]},
+  ];
+}
+
+function buildConseq(L){
+  const f = (id,n)=>({follow:{id:id,in:n}});
+  const C = {
+   e1:[{flag:'lone_wolf'},{flag:'team_player'},{flag:'scout_mind',mentor:3}],
+   e2:[{mentor:6},{mentor:4},{mentor:-3,flag:'maverick'}],
+   e3:[{flag:'team_player'},{},{flag:'lone_wolf'}],
+   e6:[f('f_romance_test',3),{},f('f_romance_test',3)],
+   e7:[{mentor:10,follow:{id:'f_mentor_pride',in:3}},{mentor:5},{mentor:3}],
+   e8:[{flag:'rival_duel',follow:{id:'f_rival_return',in:4}},{flag:'rival_scorn',follow:{id:'f_rival_grudge',in:3}},{flag:'rival_scorn',heat:1,follow:{id:'f_rival_grudge',in:3}}],
+   e11:[{},{},f('f_romance_vow',4)],
+   e17:[{flag:'loyal'},{},{}],
+   e18:[f('f_squad_rivalry',3),{flag:'composed'},{flag:'charmer'}],
+   e19:[{heat:1,follow:{id:'f_hunters_close',in:3}},{flag:'runner'},{flag:'hidden',follow:{id:'f_hunters_close',in:5}}],
+   e21:[{flag:'traitor_known',follow:{id:'f_traitor_return',in:3}},{flag:'traitor_reported',follow:{id:'f_traitor_return',in:3}},{flag:'traitor_understood',follow:{id:'f_traitor_return',in:3}}],
+   e24:[{},{flag:'protector'},{}],
+   e26:[{},{flag:'team_player'},{}],
+   e27:[f('f_comrade_echo',3),{flag:'hardened',follow:{id:'f_comrade_echo',in:3}},f('f_comrade_echo',3)],
+   e28:[{flag:'honest',follow:{id:'f_child_help',in:6}},{flag:'comforter',follow:{id:'f_child_help',in:6}},{}],
+   e32:[f('f_retired_visit',4),{},{}],
+   e35:[f('f_child_help',6),{},f('f_child_help',6)]
+  };
+  C[L.darkStart] = [{flag:'fed_blood',follow:{id:'f_bloodlust',in:3}},{honor:1},{flag:'spared_one',follow:{id:'f_spared_return',in:4}}];
+  C[L.darkTest] = [{heat:1,follow:{id:'f_darklead_test',in:3}},{follow:{id:'f_darklead_test',in:3}},{flag:'wary'}];
+  return C;
+}
+EVENTS.push(...buildPack(LEX));
+(function(){
+  const C = buildConseq(LEX);
+  EVENTS.forEach(e=>{
+    const c = C[e.id];
+    if(c) e.choices.forEach((ch,i)=>{ if(c[i]) Object.assign(ch,c[i]); });
+  });
+})();
+
+
+/* ============================= EVENT ENGINE ============================= */
+function pickEvent(){
+  if(!state.pending) state.pending = [];
+  const dueI = state.pending.findIndex(x=>x.due<=state.turn);
+  if(dueI>=0){
+    const d = state.pending.splice(dueI,1)[0];
+    const fe = EVENTS.find(e=>e.id===d.id);
+    if(fe){ if(!state.usedEvents) state.usedEvents=[]; return fe; }
+  }
+  if((state.heat||0)>=4){
+    const ab = EVENTS.find(e=>e.id===AMBUSH_ID);
+    if(ab){ state.heat = 2; return ab; }
+  }
+  const tier = state.rank<=3?0 : state.rank<=7?1:2;
+  let basePool = EVENTS.filter(e=>{
+    if(![].concat(e.tier).includes(tier)) return false;
+    if(e.onlyFollow || !flagOK(e)) return false;
+    if(e.pos && e.pos!==state.position) return false;
+    if(e.path && e.path!=='both' && state.path && e.path!==state.path) return false;
+    if(e.needRomance && !state.romanceName) return false;
+    if(e.secret && state.inSecretBrigade) return false;
+    if(e.brigade && (state.brigade||state.rank<3)) return false;
+    if(e.romance && state.romanceName) return false;
+    if(e.mentor && state.path!=='pourfendeur') return false;
+    return true;
+  });
+  if(basePool.length===0) basePool = EVENTS.filter(e=>!e.onlyFollow && flagOK(e) && (!e.pos||e.pos===state.position) && (!e.path||e.path==='both'||!state.path||e.path===state.path));
+
+  if(!state.usedEvents) state.usedEvents = [];
+  let pool = basePool.filter(e=> !state.usedEvents.includes(e.id));
+  if(pool.length===0){
+    // ce lot d'événements a été entièrement vu : on ne garde en mémoire que les tout derniers pour éviter un enchaînement identique
+    state.usedEvents = state.usedEvents.slice(-3);
+    pool = basePool.filter(e=> !state.usedEvents.includes(e.id));
+    if(pool.length===0) pool = basePool;
+  }
+  const pk = a=>a[Math.floor(Math.random()*a.length)];
+  const gated = pool.filter(e=>e.requires), incs = pool.filter(e=>e.inc);
+  let ev;
+  if(gated.length && Math.random()<0.5) ev = pk(gated);
+  else if(incs.length && Math.random()<0.4) ev = pk(incs);
+  else ev = pk(pool);
+  state.usedEvents.push(ev.id);
+  return ev;
+}
+tmp.currentEvent = null;
+
+function startTurn(){
+  tmp.currentEvent = pickEvent();
+  screen = 'event';
+  render();
+}
+
+function resolveChoice(ev, choice){
+  sndClick();
+  applyEff(choice.eff, true);
+  let failed = false;
+  if(choice.fail && Math.random()<sigFailMod(choice.fail)){
+    failed = true;
+    applyEff(choice.failEff, true);
+    sndFail();
+  } else if(choice.fail){
+    sndSuccess();
+  } else {
+    sndReveal();
+  }
+  const RISKY_TAGS = ['Risqué','Très risqué','Sacrifice','Tout ou rien','Décisif','Instinct','Impitoyable'];
+  let deathChance = 0;
+  if(choice.tag && RISKY_TAGS.includes(choice.tag)) deathChance += 0.05;
+  if(failed) deathChance += 0.04;
+  if(state.stats.vigueur<=15) deathChance += 0.15;
+  if(state.stats.vigueur<=0) deathChance += 0.35;
+  if(deathChance>0){ if(state.injury) deathChance += 0.05; deathChance += Math.min(0.1,(state.heat||0)*0.015); }
+  const dies = deathChance>0 && Math.random()<deathChance;
+  let joinMsg = '';
+  if(choice.setBrigade && !state.brigade){ state.brigade = choice.setBrigade; joinMsg += " Tu rejoins la "+BRIGADES.find(b=>b.id===choice.setBrigade).name+" !"; }
+  if(choice.setRomance && !state.romanceName){
+    state.romanceName = state.gender==='F' ? "Souma" : "Yui";
+    joinMsg += " Un lien nouveau commence à naître avec "+state.romanceName+".";
+  }
+  if(ev.needRomance) state.romanceBond = clamp(state.romanceBond+8,0,100);
+  if(ev.mentor) state.mentorBond = clamp(state.mentorBond+10,0,100);
+  if(ev.secret && choice.clue) state.secretClue++;
+  if(ev.secret && state.secretClue>=3 && !state.inSecretBrigade){
+    state.inSecretBrigade = true;
+    state.brigade = 'secrete';
+    joinMsg += " La Brigade Secrète t'accepte enfin dans ses rangs.";
+  }
+
+  state.turn++;
+  state.day += 10 + Math.floor(Math.random()*8);
+  if(state.day>360){ state.day -= 360; state.year++; }
+
+  const conseqMsg = applyConsequences(ev, choice, failed);
+  let consequence = failed
+    ? (choice.failText || "Les choses ne se passent pas comme prévu.")
+    : (choice.resultText || effSummary(choice.eff) || "Les choses suivent leur cours, sans grand bouleversement.");
+  consequence += joinMsg + conseqMsg;
+
+  if(dies){
+    consequence = "Le combat tourne au drame. Tu ne t'en relèves pas.";
+    state.log.push({turn:state.turn, text: ev.text, consequence: consequence});
+    handleDeath();
+    return;
+  }
+
+  state.log.push({turn:state.turn, text: ev.text, consequence: consequence});
+
+  let boonMsg = '';
+  const famObj = FAM_ICON[state.family];
+  const boonChance = (famObj && famObj.boonBonus) ? 0.42 : 0.32;
+  if(Math.random()<boonChance){
+    const pool = BOONS.filter(b=> (!b.pathReq || b.pathReq===state.path) && (!b.familyReq || b.familyReq===state.family));
+    const boon = pool[Math.floor(Math.random()*pool.length)];
+    applyEff(boon.eff, true);
+    state.dons.push({icon:boon.icon,name:boon.name,turn:state.turn});
+    boonMsg = "\n\n"+boon.icon+" "+boon.name+" — "+boon.text;
+    sndReveal();
+  }
+
+  let itemMsg = '';
+  if(choice.item && !state.items.some(it=>it.name===choice.item.name)){
+    state.items.push({icon:choice.item.icon, name:choice.item.name, desc:choice.item.desc, turn:state.turn});
+    itemMsg = "\n\n"+choice.item.icon+" Tu obtiens : "+choice.item.name+" — "+choice.item.desc;
+    sndLegendary();
+  }
+
+  tmp.resultMsg = consequence + itemMsg + boonMsg;
+  evaluateBadges();
+  saveState();
+
+  // rank-up check every 4 turns
+  if(state.turn % 4 === 0 && state.rank < rankMax()){
+    tryRankUp();
+  } else {
+    screen = 'result';
+    render();
+  }
+}
+
+function handleDeath(){
+  sndFail();
+  state.ended = true;
+  state.endReason = 'mort en mission';
+  archiveVoie();
+  evaluateBadges();
+  saveState();
+  screen = 'death';
+  render();
+}
+
+function tryRankUp(){
+  const shuffled = QUIZ.slice().sort(()=>Math.random()-0.5);
+  tmp.quizQuestions = shuffled.slice(0,3);
+  tmp.quizIndex = 0;
+  tmp.quizCorrect = 0;
+  screen = 'quiz';
+  render();
+}
+function resolveRankAttempt(success){
+  // Tsuguko gate for pourfendeur before Hashira
+  if(state.path==='pourfendeur' && state.rank===9 && success){
+    state.rank = 10; // Tsuguko
+    state.tsuguko = true;
+    tmp.ceremony = {title:"Titre de Tsuguko", text: state.mentorBond>=40
+      ? "Ton mentor te regarde longuement, puis prononce les mots que tu espérais depuis des années :\n\n« Tu es prêt. À partir d'aujourd'hui, tu es mon Tsuguko, mon successeur. »"
+      : "Après une évaluation exigeante, ton mentor t'accorde enfin sa confiance :\n\n« Tu portes désormais le titre de Tsuguko. Ne me déçois pas. »"};
+    sndLegendary();
+    screen='ceremony'; saveState(); render(); return;
+  }
+  if(state.path==='pourfendeur' && state.rank===10 && success){
+    state.rank = 11; // Hashira
+    tmp.ceremony = {title:"Cérémonie du Pilier", text:
+      "Des pétales de sakura tombent lentement dans la cour de l'Ordre.\n\nOn te remet le haori du Pilier, brodé à ton nom. Ton mentor s'incline — pour la première fois, ce n'est plus lui qui te regarde de haut.\n\n« Tu es désormais "+state.name+", Pilier de "+powerObj().name+". »"};
+    sndLegendary();
+    screen='ceremony'; saveState(); render(); return;
+  }
+
+  if(success){
+    state.rank = Math.min(state.rank+1, rankMax());
+    tmp.ceremony = {title:"Montée en grade", text:
+      "Après des mois d'efforts, ta progression est reconnue.\n\nNouveau rang : "+rankName()+"."};
+    sndSuccess();
+    screen='ceremony';
+  } else {
+    tmp.ceremony = {title:"Grade refusé", text:
+      "Ce n'est pas encore le moment. Il te faudra revenir plus fort pour prétendre au rang suivant."};
+    sndFail();
+    screen='ceremony';
+  }
+  evaluateBadges();
+  saveState();
+  render();
+}
+
+/* ============================= RENDER ============================= */
+function render(){
+  const app = document.getElementById('app');
+  if(screen==='splash') return renderSplash(app);
+  if(screen==='create') return renderCreate(app);
+  if(!state){ screen='splash'; return renderSplash(app); }
+  let html = renderStatusBar() ;
+  if(screen==='home') html += renderHome();
+  else if(screen==='event') html += renderEvent();
+  else if(screen==='result') html += renderResult();
+  else if(screen==='quiz') html += renderQuiz();
+  else if(screen==='character') html += renderCharacterTab();
+  else if(screen==='relations') html += renderRelationsTab();
+  else if(screen==='archive') html += '<div id="archwrap"></div>';
+  else if(screen==='end') html += renderEnd();
+  else if(screen==='death') html += renderDeath();
+  else if(screen==='badges') html += renderBadges();
+  else if(screen==='journal') html += renderJournal();
+  else if(screen==='quizzFree') html += renderQuizzFree();
+  else if(screen==='sig') html += renderSig();
+
+  html += renderBottomNav();
+  app.innerHTML = html;
+  if(screen==='archive') renderArchiveAsync();
+  if(screen==='ceremony') renderCeremonyOverlay();
+}
+
+function renderStatusBar(){
+  return `<div class="statusbar">
+    <span>An <b>${state.year}</b> · Jour <b>${state.day}</b></span>
+    <span class="rankchip">${rankName()}</span>
+  </div>`;
+}
+
+function renderBottomNav(){
+  const tabs = [
+    {id:'home',ic:'🏮',lbl:'Voie'},
+    {id:'character',ic:'👤',lbl:'Fiche'},
+    {id:'relations',ic:'💞',lbl:'Liens'},
+    {id:'archive',ic:'🏛️',lbl:'Panthéon'},
+  ];
+  return `<div class="bottomnav">${tabs.map(t=>`
+    <button class="${screen===t.id?'active':''}" onclick="goTab('${t.id}')">
+      <span class="ic">${t.ic}</span>${t.lbl}
+    </button>`).join('')}</div>`;
+}
+/* ============================= SIGNATURE : RESPIRATION ============================= */
+function sigS(){ if(!state.sig) state.sig = {mastery:0, usedTurn:-1, best:0}; return state.sig; }
+function sigIsDemon(){ return state.path==='demon'; }
+function sigLevel(){
+  const m = sigS().mastery;
+  return sigIsDemon()
+    ? (m>=90?'Régénération parfaite':m>=60?'Régénération avancée':m>=30?'Régénération rapide':'Régénération lente')
+    : (m>=90?'Marque du Pourfendeur':m>=60?'Concentration Totale':m>=30?'Concentration constante':'Respiration novice');
+}
+function sigFailMod(f){ return f * (1 - Math.min(0.5, sigS().mastery/200)); }
+function renderSig(){
+  const s = sigS(), demon = sigIsDemon();
+  const ready = s.usedTurn!==state.turn;
+  const st = tmp.sig;
+  let body;
+  if(st && st.running){
+    body = `<p class="small" style="margin:0 0 10px;">Manche ${st.round}/3 — appuie quand le curseur est dans la zone ${demon?'rouge':'verte'} !</p>
+      <div id="sigtrack" style="position:relative;height:34px;background:var(--bg);border:1px solid var(--line);margin-bottom:12px;overflow:hidden;">
+        <div style="position:absolute;top:0;bottom:0;left:${st.zl}%;width:${st.zw}%;background:${demon?'rgba(139,30,43,.7)':'rgba(76,122,92,.75)'};"></div>
+        <div id="sigcur" style="position:absolute;top:0;bottom:0;width:4px;background:var(--gold);left:0%;"></div>
+      </div>
+      <button class="btn-main" style="width:100%;" onclick="sigTap()">${demon?'🩸 Régénérer':'🌬️ Respirer'}</button>`;
+  } else if(st && st.done){
+    body = `<p class="eventtext">${st.msg}</p><button class="btn-main" style="width:100%;" onclick="tmp.sig=null;render();">Retour</button>`;
+  } else {
+    body = ready
+      ? `<p class="small" style="margin:0 0 12px;">${demon?'Concentre ton sang pour régénérer plus vite.':'Trois manches de respiration : plus tu es précis, plus ta maîtrise grandit. Chaque palier réduit tes risques d\'échec.'} Une séance par chapitre.</p>
+         <button class="btn-main" style="width:100%;" onclick="sigStart()">${demon?'🩸 Se concentrer':'🌬️ Commencer'}</button>`
+      : `<p class="small" style="margin:0;">Tu as déjà travaillé ton souffle ce chapitre. Avance dans ton histoire.</p>`;
+  }
+  return `<div class="panel">
+    <h2>${demon?'🩸 Régénération':'🌬️ Respiration'}</h2>
+    <div class="barwrap" style="margin:0 0 10px;"><div class="barlabel"><span>${sigLevel()}</span><span>${s.mastery}/100</span></div><div class="bar"><i style="width:${s.mastery}%"></i></div></div>
+    ${body}
+  </div>`;
+}
+function sigStart(){
+  sndClick();
+  tmp.sig = {running:true, round:1, score:0, pos:0, dir:1};
+  sigNewRound(); render(); sigLoop();
+}
+function sigNewRound(){
+  const st = tmp.sig, w = [28,20,13][st.round-1];
+  st.zw = w; st.zl = 10 + Math.floor(Math.random()*(80-w));
+  st.speed = [1.6,2.2,3.0][st.round-1];
+}
+function sigLoop(){
+  const st = tmp.sig;
+  if(!st || !st.running) return;
+  if(tmp.sigTimer) clearInterval(tmp.sigTimer);
+  tmp.sigTimer = setInterval(()=>{
+    const s2 = tmp.sig;
+    if(!s2 || !s2.running || screen!=='sig'){ clearInterval(tmp.sigTimer); return; }
+    s2.pos += s2.dir*s2.speed;
+    if(s2.pos>=98){ s2.pos=98; s2.dir=-1; } else if(s2.pos<=0){ s2.pos=0; s2.dir=1; }
+    const c = document.getElementById('sigcur'); if(c) c.style.left = s2.pos+'%';
+  }, 30);
+}
+function sigTap(){
+  const st = tmp.sig; if(!st||!st.running) return;
+  const hit = st.pos>=st.zl-1 && st.pos<=st.zl+st.zw;
+  if(hit){ st.score++; sndSuccess(); } else sndFail();
+  if(st.round<3){ st.round++; sigNewRound(); render(); sigLoop(); }
+  else sigFinish();
+}
+function sigFinish(){
+  const st = tmp.sig, s = sigS(), demon = sigIsDemon();
+  if(tmp.sigTimer) clearInterval(tmp.sigTimer);
+  const gain = [1,3,6,10][st.score];
+  const before = Math.floor(s.mastery/30);
+  s.mastery = clamp(s.mastery+gain,0,100);
+  s.usedTurn = state.turn; s.best = Math.max(s.best||0, st.score);
+  let msg;
+  if(demon){
+    applyEff({vigueur:st.score*8, endurance:st.score>=2?1:0}, true);
+    msg = `${st.score}/3 : ton corps se reconstruit. Vigueur +${st.score*8}, maîtrise +${gain}.`;
+  } else {
+    applyEff({technique:st.score>=2?2:0, esprit:st.score===3?2:0, vigueur:-3}, true);
+    msg = `${st.score}/3 : ton souffle s'affine. Maîtrise +${gain}.`;
+  }
+  if(Math.floor(s.mastery/30)>before) msg += ` Nouveau palier : ${sigLevel()} !`;
+  if(state.injury && st.score>=2){ state.injury.left = Math.max(0,state.injury.left-1); if(state.injury.left<=0) state.injury=null; msg += ' Tes blessures guérissent plus vite.'; }
+  st.running = false; st.done = true; st.msg = msg;
+  saveState(); evaluateBadges(); render();
+}
+
+function goTab(id){ sndClick(); screen=id; render(); }
+
+function renderHome(){
+  const p = powerObj();
+  const f = FAM_ICON[state.family] || FAM_ICON['ordinaire'];
+  const s = state.stats;
+  const chaptersToExam = 4 - (state.turn % 4);
+  const lastLog = state.log.length ? state.log[state.log.length-1] : null;
+  const badgeCount = unlockedBadges.length;
+
+  return `
+  <div class="charcard">
+    <div class="avatar">${avatarIcon()}</div>
+    <div class="info">
+      <div class="name">${state.name}</div>
+      <div class="sub">${p.icon} ${p.name}${state.brigade? ' · '+BRIGADES.find(b=>b.id===state.brigade).name:''}</div>
+      <div class="power">⚔️ Puissance : ${powerScore()}</div>
+    </div>
+  </div>
+
+  <div class="barwrap">
+    <div class="barlabel"><span>Vigueur</span><span>${Math.round(s.vigueur)}/100</span></div>
+    <div class="bar vig"><i style="width:${s.vigueur}%"></i></div>
+  </div>
+
+  <div class="panel">
+    <h2>Ta voie continue</h2>
+    ${consequenceBanner()}
+    <p class="small" style="margin:0 0 6px;">Renommée : <b style="color:var(--gold)">${Math.round(s.fame)}</b> · Examen de grade dans ${chaptersToExam} chapitre${chaptersToExam>1?'s':''}</p>
+    ${s.vigueur<20?'<p class="small" style="color:var(--danger);margin:0 0 10px;">Ta vigueur est basse — les prochaines missions seront plus risquées, jusqu\'à la mort.</p>':''}
+    <button class="btn-main" style="width:100%;" onclick="startTurn()">Continuer la voie</button>
+  </div>
+
+  <div class="tilegrid">
+    <button class="tile" onclick="tmp.sig=null;tmp.sigMatch=null;tmp.sigRes=null;tmp.sigMode=null;goTab('sig')"><span class="ic">${state.path==='demon'?'🩸':'🌬️'}</span>${state.path==='demon'?'Régénération':'Respiration'}<span class="tile-sub">${sigLevel()}</span></button>
+    <button class="tile" onclick="goTab('badges')"><span class="ic">🏅</span>Badges<span class="tile-sub">${badgeCount}/${BADGES.length}</span></button>
+    <button class="tile" onclick="goTab('archive')"><span class="ic">🏛️</span>Panthéon</button>
+    <button class="tile" onclick="goTab('quizzFree')"><span class="ic">🧠</span>Quizz</button>
+    <button class="tile" onclick="goTab('journal')"><span class="ic">📜</span>Journal</button>
+  </div>
+
+  ${lastLog? `
+  <div class="panel">
+    <h2>Dernier chapitre</h2>
+    <p class="small" style="margin:0 0 6px;">${lastLog.text}</p>
+    <p class="small" style="margin:0;color:var(--gold);">${lastLog.consequence || ''}</p>
+  </div>`:''}
+  `;
+}
+
+function renderEvent(){
+  const ev = tmp.currentEvent;
+  return `<div class="panel">
+    <h2>Chapitre ${state.turn+1}</h2>
+    <div class="eventtext">${ev.text}</div>
+    ${ev.choices.map((c,i)=>`
+      <button class="choice" onclick="resolveChoice(EVENTS.find(e=>e.id==='${ev.id}'),EVENTS.find(e=>e.id==='${ev.id}').choices[${i}])">
+        ${c.label}${c.tag?`<span class="tag">${c.tag}</span>`:''}
+      </button>`).join('')}
+  </div>`;
+}
+
+function renderResult(){
+  return `<div class="panel">
+    <h2>Conséquences</h2>
+    <div class="eventtext">${tmp.resultMsg}</div>
+    <button class="btn-main" style="width:100%;" onclick="screen='home';render();">Reprendre la voie</button>
+  </div>`;
+}
+
+function renderQuiz(){
+  const q = tmp.quizQuestions[tmp.quizIndex];
+  return `<div class="panel">
+    <h2>Épreuve avant le grade — Question ${tmp.quizIndex+1}/3</h2>
+    <p class="small" style="margin:0 0 12px;">Un examinateur de l'Ordre teste tes connaissances avant d'approuver ta promotion. Il faut au moins 2 bonnes réponses sur 3.</p>
+    <div class="eventtext" style="margin-bottom:10px;">${q.q}</div>
+    ${q.a.map((a,i)=>`<button class="choice" onclick="answerQuiz(${i})">${a}</button>`).join('')}
+  </div>`;
+}
+function answerQuiz(i){
+  sndClick();
+  const q = tmp.quizQuestions[tmp.quizIndex];
+  if(i===q.c) tmp.quizCorrect++;
+  tmp.quizIndex++;
+  if(tmp.quizIndex>=3){
+    resolveRankAttempt(tmp.quizCorrect>=2);
+  } else {
+    render();
+  }
+}
+
+function renderCharacterTab(){
+  const p = powerObj();
+  const s = state.stats;
+  const stats = [['Combat','combat'],['Endurance','endurance'],['Technique','technique'],['Esprit','esprit'],['Liens','lien']];
+  return `
+  <div class="charcard">
+    <div class="avatar">${avatarIcon()}</div>
+    <div class="info">
+      <div class="name">${state.name}</div>
+      <div class="sub">${FAM_ICON[state.family].name} · ${state.path==='pourfendeur'?'Pourfendeur':'Démon'}</div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>${p.icon} ${p.name}</h2>
+    <p class="small" style="margin:0 0 8px;color:${RARITY_COLOR[p.rarity]}">${p.rarity}</p>
+    <p class="small" style="margin:0;">${p.desc}</p>
+    ${p.mentor?`<div class="divider"></div><p class="small" style="margin:0;">Mentor : <b style="color:var(--ink)">${p.mentor}</b></p>`:''}
+  </div>
+  <div class="panel">
+    <h2>Aptitudes</h2>
+    <div class="statgrid">
+      ${stats.map(([lbl,k])=>`
+        <div class="statrow">
+          <div class="lbl"><span>${lbl}</span><b>${Math.round(s[k])}</b></div>
+          <div class="stbar"><i style="width:${clamp(s[k],0,100)}%"></i></div>
+        </div>`).join('')}
+    </div>
+    <div class="divider"></div>
+    <p class="small" style="margin:0;">Renommée : <b style="color:var(--gold)">${Math.round(s.fame)}</b></p>
+  </div>
+  <div class="panel">
+    <h2>Grade</h2>
+    <p class="small" style="margin:0;">${rankName()} ${state.rank<rankMax()?'· niveau '+(state.rank+1)+' / '+(rankMax()+1):'· rang maximal atteint'}</p>
+  </div>
+  <div class="panel">
+    <h2>${FAM_ICON[state.family].icon} Famille</h2>
+    <p class="small" style="margin:0 0 6px;"><b style="color:var(--ink)">${FAM_ICON[state.family].name}</b></p>
+    <p class="small" style="margin:0 0 8px;">${FAM_ICON[state.family].desc}</p>
+    <div class="divider"></div>
+    <p class="small" style="margin:0;"><b style="color:var(--gold)">${FAM_ICON[state.family].particulariteName}</b><br>${FAM_ICON[state.family].particulariteDesc}</p>
+  </div>
+  <div class="panel">
+    <h2>Dons &amp; trouvailles</h2>
+    ${state.dons.length? state.dons.slice().reverse().map(d=>`<p class="small" style="margin:0 0 4px;">${d.icon} ${d.name} <span style="color:var(--ink-dim);">(chap. ${d.turn})</span></p>`).join('') : '<p class="small" style="margin:0;">Rien de notable encore recueilli sur ta route.</p>'}
+  </div>
+  <div class="panel">
+    <h2>Objets &amp; artefacts</h2>
+    ${state.items.length? state.items.slice().reverse().map(it=>`
+      <div style="margin-bottom:10px;">
+        <p class="small" style="margin:0;color:var(--gold);">${it.icon} <b>${it.name}</b></p>
+        <p class="small" style="margin:2px 0 0;">${it.desc}</p>
+      </div>`).join('') : '<p class="small" style="margin:0;">Aucun objet particulier obtenu pour l\'instant. Certaines rencontres marquantes t\'en offriront peut-être un.</p>'}
+  </div>
+  <div class="panel">
+    <h2>Réglages</h2>
+    <button class="btn-ghost" onclick="toggleSound()">${settings.sound?'🔊 Sons activés':'🔇 Sons coupés'}</button>
+  </div>
+  `;
+}
+function toggleSound(){ settings.sound=!settings.sound; saveSettings(); render(); if(settings.sound) sndClick(); }
+
+function renderRelationsTab(){
+  const p = powerObj();
+  return `
+  <div class="panel">
+    <h2>Réputation &amp; conséquences</h2>
+    <p class="small" style="margin:0 0 6px;">${repLabel()} (${state.honor>0?'+':''}${state.honor||0})</p>
+    <p class="small" style="margin:0 0 6px;">Attention attirée : ${state.heat||0}/4${state.injury?' · 🩹 Blessé ('+state.injury.left+' ch.)':''}</p>
+    <p class="small" style="margin:0;">${Object.keys(state.flags||{}).length ? 'Traces laissées par tes choix : '+Object.keys(state.flags).length : 'Aucune trace marquante pour le moment.'}</p>
+  </div>
+  <div class="panel">
+    <h2>Mentor</h2>
+    ${p.mentor ? `
+      <p class="small" style="margin:0 0 8px;"><b style="color:var(--ink)">${p.mentor}</b> guide ta progression.</p>
+      <div class="barlabel"><span>Confiance</span><span>${state.mentorBond}/100</span></div>
+      <div class="bar"><i style="width:${state.mentorBond}%"></i></div>
+    ` : `<p class="small" style="margin:0;">Aucun mentor attitré pour ta voie de démon — tu avances seul, ou presque.</p>`}
+  </div>
+  <div class="panel">
+    <h2>Lien du cœur</h2>
+    ${state.romanceName ? `
+      <p class="small" style="margin:0 0 8px;">Un lien s'est noué avec <b style="color:var(--ink)">${state.romanceName}</b>.</p>
+      <div class="barlabel"><span>Attachement</span><span>${state.romanceBond}/100</span></div>
+      <div class="bar"><i style="width:${state.romanceBond}%"></i></div>
+    ` : `<p class="small" style="margin:0;">Pour l'instant, ton cœur reste tout entier tourné vers ta mission.</p>`}
+  </div>
+  <div class="panel">
+    <h2>Brigade</h2>
+    ${state.brigade ? `<p class="small" style="margin:0;">Tu fais partie de la <b style="color:var(--ink)">${BRIGADES.find(b=>b.id===state.brigade).name}</b>.</p>`
+      : `<p class="small" style="margin:0;">Tu n'as pas encore rejoint de brigade spécialisée. Une occasion se présentera peut-être.</p>`}
+    ${state.secretClue>0 && !state.inSecretBrigade ? `<p class="small" style="margin-top:8px;color:var(--gold)">Indices recueillis sur un cercle discret : ${state.secretClue}/3</p>`:''}
+  </div>
+  `;
+}
+
+function renderBadges(){
+  return `<div class="panel">
+    <h2>🏅 Badges</h2>
+    <p class="small" style="margin:0 0 12px;">${unlockedBadges.length}/${BADGES.length} obtenus. Ces badges sont partagés entre toutes tes voies.</p>
+    ${BADGES.map(b=>{
+      const unlocked = unlockedBadges.includes(b.id);
+      return `<div class="badge-item ${unlocked?'':'locked'}">
+        <span class="ic">${unlocked? b.icon : '❔'}</span>
+        <div>
+          <p class="small" style="margin:0;color:${unlocked?'var(--gold)':'var(--ink-dim)'};"><b>${unlocked? b.name : '???'}</b></p>
+          <p class="small" style="margin:2px 0 0;">${unlocked? b.desc : "Badge encore verrouillé."}</p>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderJournal(){
+  const entries = state.log.slice().reverse();
+  return `<div class="panel">
+    <h2>📜 Journal de la voie</h2>
+    ${entries.length===0? '<p class="small" style="margin:0;">Aucun chapitre écrit pour l\'instant.</p>' : entries.map(l=>`
+      <div class="journal-entry">
+        <p class="small" style="margin:0 0 4px;color:var(--ink-dim);">Chapitre ${l.turn}</p>
+        <p class="small" style="margin:0 0 4px;">${l.text}</p>
+        <p class="small" style="margin:0;color:var(--gold);">${l.consequence||''}</p>
+      </div>`).join('')}
+  </div>`;
+}
+
+function renderQuizzFree(){
+  if(!tmp.freeQuiz){ tmp.freeQuiz = QUIZ[Math.floor(Math.random()*QUIZ.length)]; tmp.freeQuizResult = null; }
+  const q = tmp.freeQuiz;
+  return `<div class="panel">
+    <h2>🧠 Quizz</h2>
+    <p class="small" style="margin:0 0 12px;">Teste tes connaissances sur l'univers. Une bonne réponse t'apporte un peu de renommée.</p>
+    <div class="eventtext" style="margin-bottom:10px;">${q.q}</div>
+    ${tmp.freeQuizResult===null
+      ? q.a.map((a,i)=>`<button class="choice" onclick="answerFreeQuiz(${i})">${a}</button>`).join('')
+      : `<p class="eventtext">${tmp.freeQuizResult}</p><button class="btn-main" style="width:100%;" onclick="tmp.freeQuiz=null;render();">Une autre question</button>`}
+  </div>`;
+}
+function answerFreeQuiz(i){
+  sndClick();
+  const ok = i===tmp.freeQuiz.c;
+  if(ok){ applyEff({fame:3}, true); saveState(); sndSuccess(); tmp.freeQuizResult = "Bonne réponse ! +3 Renommée."; }
+  else { sndFail(); tmp.freeQuizResult = "Mauvaise réponse. La bonne réponse était : "+tmp.freeQuiz.a[tmp.freeQuiz.c]+"."; }
+  render();
+}
+
+function renderDeath(){
+  return `<div class="panel centered">
+    <h2>La voie s'arrête ici</h2>
+    <p class="eventtext">${state.name} tombe au combat, au rang de <b>${rankName()}</b>, après ${state.year} ans de parcours.</p>
+    <p class="small" style="margin-bottom:16px;">Une mort en mission est possible sur cette voie — elle est désormais gravée dans le Panthéon.</p>
+    <button class="btn-main" style="width:100%;margin-bottom:8px;" onclick="relaunchSameBuild()">Relancer (même profil)</button>
+    <button class="btn-ghost" style="width:100%;" onclick="resetToCreate()">Nouvelle voie</button>
+  </div>`;
+}
+
+async function renderArchiveAsync(){
+  const wrap = document.getElementById('archwrap');
+  let arr = [];
+  try{ const r = await window.storage.get('archive-voies', false); arr = r? JSON.parse(r.value):[]; }catch(e){}
+  if(!wrap) return;
+  if(arr.length===0){
+    wrap.innerHTML = `<div class="panel"><h2>🏛️ Panthéon</h2><p class="small" style="margin:0;">Aucune voie achevée pour l'instant. Ton histoire actuelle est encore en cours.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `<div class="panel"><h2>🏛️ Panthéon</h2><p class="small" style="margin:0;">${arr.length} voie${arr.length>1?'s':''} gravée${arr.length>1?'s':''} dans la mémoire de l'Ordre.</p></div>` + arr.map(v=>{
+    const ranks = v.path==='pourfendeur'?RANKS_P:RANKS_D;
+    const pw = v.path==='pourfendeur'?BREATH_ICON[v.power]:POWER_ICON[v.power];
+    const died = v.endReason==='mort en mission';
+    return `<div class="panel">
+      <h2>${died?'💀':'👑'} ${v.name}</h2>
+      <p class="small" style="margin:0 0 4px;">${pw?pw.icon+' '+pw.name:''} · ${v.path==='pourfendeur'?'Pourfendeur':'Démon'}</p>
+      <p class="small" style="margin:0 0 4px;">Grade final : <b style="color:var(--ink)">${ranks[v.rank]}</b> · An ${v.year}</p>
+      <p class="small" style="margin:0;">Renommée : ${v.fame} — ${died?'mort en mission':'voie menée à son terme'}</p>
+    </div>`;
+  }).join('');
+}
+
+function renderCeremonyOverlay(){
+  setTimeout(()=>{
+    const overlay = document.createElement('div');
+    overlay.className='ceremony';
+    overlay.innerHTML = `<div class="inner">
+      <h2>${tmp.ceremony.title}</h2>
+      <p>${tmp.ceremony.text}</p>
+      <button class="btn-main" onclick="closeCeremony()">Poursuivre</button>
+    </div>`;
+    document.body.appendChild(overlay);
+  },30);
+}
+function closeCeremony(){
+  document.querySelectorAll('.ceremony').forEach(e=>e.remove());
+  if(state.rank>=rankMax()){
+    state.ended = true;
+    state.endReason = "voie menée jusqu'au sommet";
+    archiveVoie();
+    screen='end';
+  } else {
+    screen='home';
+  }
+  saveState();
+  render();
+}
+
+function renderEnd(){
+  return `<div class="panel centered">
+    <h2>Ta voie s'achève ici</h2>
+    <p class="eventtext">${state.name} a atteint le rang de <b>${rankName()}</b>, avec ${Math.round(state.stats.fame)} points de renommée, après ${state.year} ans de parcours.</p>
+    <p class="small" style="margin-bottom:16px;">Cette voie est désormais gravée dans le Panthéon.</p>
+    <button class="btn-main" style="width:100%;margin-bottom:8px;" onclick="relaunchSameBuild()">Relancer (même profil)</button>
+    <button class="btn-ghost" style="width:100%;" onclick="resetToCreate()">Nouvelle voie</button>
+  </div>`;
+}
+function resetToCreate(){
+  state = null; saveState();
+  screen='create'; tmp={char:{}}; render();
+}
+async function relaunchSameBuild(){
+  sndClick();
+  let build = null;
+  try{ const r = await window.storage.get('last-build', false); if(r) build = JSON.parse(r.value); }catch(e){}
+  if(!build){ resetToCreate(); return; }
+  state = newCharacter(build);
+  applyEff(FAM_ICON[state.family].bonus);
+  saveState();
+  screen='home';
+  render();
+}
+
+/* ============================= CREATION FLOW ============================= */
+function renderSplash(app){
+  app.innerHTML = `
+  <div class="splash">
+    <div class="mon">⛩️</div>
+    <h1>La Voie</h1>
+    <p>Kimetsu Chronicles — de simple recrue à Pilier de l'Ordre, ou de démon anonyme à Lune Supérieure.<br>Chaque choix compte. À la fin, on regardera ton parcours.</p>
+    <button class="btn-main" onclick="sndClick();screen='create';tmp={char:{}};render();">Nouvelle voie</button>
+    ${state? `<button class="btn-ghost" onclick="sndClick();screen='home';render();">Reprendre ma voie</button>` : ''}
+  </div>`;
+}
+
+function renderCreate(app){
+  const c = tmp.char || {};
+  let step = tmp.step || 1;
+
+  if(step===1){
+    app.innerHTML = `<div class="panel" style="margin-top:24px;">
+      <h2>De quelle famille es-tu issu ?</h2>
+      <p class="small" style="margin:0 0 14px;">Ton passé familial façonne durablement ta voie : chaque famille a sa propre particularité.</p>
+      ${FAMILIES.map(f=>`
+        <button class="choice ${c.family===f.id?'sel':''}" style="${c.family===f.id?'border-color:var(--gold);':''}" onclick="setChar('family','${f.id}')">
+          ${f.icon} <b>${f.name}</b>
+          <span class="tag">${f.desc}</span>
+          <span class="tag" style="color:var(--gold);">${f.particulariteName} — ${f.particulariteDesc}</span>
+        </button>`).join('')}
+      <button class="btn-ghost" style="width:100%;margin:6px 0 14px;" onclick="rollRandomFamily()">🎲 Laisser le hasard décider</button>
+      ${tmp.familyWarn? '<p class="small" style="color:var(--danger);margin:0 0 10px;">Choisis une famille (ou laisse le hasard décider) avant de continuer.</p>' : ''}
+      <button class="btn-main" style="width:100%;" onclick="createNext1()">Continuer</button>
+    </div>`;
+    return;
+  }
+  if(step===2){
+    app.innerHTML = `<div class="panel" style="margin-top:24px;">
+      <h2>Qui es-tu ?</h2>
+      <p class="small" style="margin:0 0 14px;">Issu${c.gender==='F'?'e':''} de la ${FAM_ICON[c.family]? FAM_ICON[c.family].name : 'ta famille'}, reste à savoir qui tu es vraiment.</p>
+      <div class="field">
+        <label>Ton nom</label>
+        <input type="text" id="nameInput" value="${c.name||''}" oninput="tmp.char=tmp.char||{};tmp.char.name=this.value;" placeholder="Ex : Haruto Kagesawa">
+      </div>
+      <div class="field">
+        <label>Genre</label>
+        <div class="pillrow">
+          <button class="pill ${c.gender==='H'?'sel':''}" onclick="setChar('gender','H')">Homme</button>
+          <button class="pill ${c.gender==='F'?'sel':''}" onclick="setChar('gender','F')">Femme</button>
+        </div>
+      </div>
+      <button class="btn-main" style="width:100%;margin-top:8px;" onclick="createNext2()">Continuer</button>
+    </div>`;
+    return;
+  }
+  if(step===3){
+    app.innerHTML = `<div class="panel" style="margin-top:24px;">
+      <h2>Quelle voie choisis-tu ?</h2>
+      <button class="choice" onclick="setPath('pourfendeur')">
+        🗡️ Pourfendeur <span class="tag">Protéger les humains, gravir les rangs de l'Ordre jusqu'à devenir Pilier.</span>
+      </button>
+      <button class="choice" onclick="setPath('demon')">
+        👹 Démon <span class="tag">Céder à la faim, grimper la hiérarchie des Lunes.</span>
+      </button>
+    </div>`;
+    return;
+  }
+  if(step===4){
+    const list = c.path==='pourfendeur'?BREATHS:POWERS;
+    const label = c.path==='pourfendeur'?'souffle':'pouvoir de sang';
+    app.innerHTML = `<div class="panel" style="margin-top:24px;">
+      <h2>Détermine ton ${label}</h2>
+      <div class="wheelbox">
+        <div class="wheelslot" id="wheelIcon">❓</div>
+        <div class="oddslist">
+          ${list.map(x=>`<div class="row"><span>${x.icon} ${x.name}</span><span style="color:${RARITY_COLOR[x.rarity]}">${(x.w).toFixed(1)}%</span></div>`).join('')}
+        </div>
+        <button class="btn-main" style="width:100%;" id="rollBtn" onclick="rollPower()">Lancer le tirage</button>
+      </div>
+    </div>`;
+    return;
+  }
+  if(step===5){
+    const p = c.path==='pourfendeur'?BREATH_ICON[c.power]:POWER_ICON[c.power];
+    const f = FAM_ICON[c.family];
+    app.innerHTML = `<div class="panel centered" style="margin-top:24px;">
+      <h2>Ta voie commence</h2>
+      <div style="font-size:60px;margin:10px 0;">${p.icon}</div>
+      <p class="serif" style="font-size:18px;color:var(--gold);margin:0 0 4px;">${p.name}</p>
+      <p class="small" style="color:${RARITY_COLOR[p.rarity]};margin:0 0 14px;">${p.rarity}</p>
+      <p class="eventtext">${c.name}, issu${c.gender==='F'?'e':''} de la ${f.name}, s'engage sur la voie ${c.path==='pourfendeur'?'du Pourfendeur':'du Démon'}.</p>
+      <button class="btn-main" style="width:100%;" onclick="finishCreation()">Commencer</button>
+    </div>`;
+    return;
+  }
+}
+function setChar(k,v){ tmp.char = tmp.char||{}; tmp.char[k]=v; render(); }
+function rollRandomFamily(){
+  sndClick();
+  tmp.char = tmp.char||{};
+  tmp.char.family = randomFamily().id;
+  render();
+}
+function createNext1(){
+  if(!tmp.char || !tmp.char.family){ tmp.familyWarn = true; render(); return; }
+  tmp.familyWarn = false;
+  sndClick();
+  tmp.step = 2; render();
+}
+function createNext2(){
+  const name = document.getElementById('nameInput').value.trim();
+  tmp.char = tmp.char||{};
+  if(!name){ document.getElementById('nameInput').style.borderColor='var(--danger)'; return; }
+  if(!tmp.char.gender) tmp.char.gender='H';
+  tmp.char.name = name;
+  sndClick();
+  tmp.step = 3; render();
+}
+function setPath(p){ sndClick(); tmp.char.path=p; tmp.step=4; render(); }
+function rollPower(){
+  const btn = document.getElementById('rollBtn');
+  const slot = document.getElementById('wheelIcon');
+  btn.disabled = true;
+  const list = tmp.char.path==='pourfendeur'?BREATHS:POWERS;
+  let ticks = 0;
+  const maxTicks = 18;
+  const interval = setInterval(()=>{
+    sndClick();
+    slot.textContent = list[Math.floor(Math.random()*list.length)].icon;
+    ticks++;
+    if(ticks>=maxTicks){
+      clearInterval(interval);
+      const chosen = weightedPick(list);
+      slot.textContent = chosen.icon;
+      tmp.char.power = chosen.id;
+      if(chosen.rarity==='Légendaire'||chosen.rarity==='Mythique'){ sndLegendary(); } else { sndReveal(); }
+      setTimeout(()=>{ tmp.step=5; render(); }, 600);
+    }
+  }, 70);
+}
+function finishCreation(){
+  sndClick();
+  state = newCharacter(tmp.char);
+  applyEff(FAM_ICON[state.family].bonus);
+  saveState();
+  try{ window.storage.set('last-build', JSON.stringify(tmp.char), false); }catch(e){}
+  screen='home';
+  render();
+}
+
+/* ============================= INIT ============================= */
+loadAll();
+</script>
+<a id="portail-link" href="../index.html" style="position:fixed;left:8px;bottom:70px;z-index:50;font:11px system-ui;color:#fff;background:#000a;border:1px solid #fff4;padding:4px 8px;text-decoration:none;border-radius:4px">← Portail</a>
+</body>
+</html>

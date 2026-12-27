@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Le Verrou Bleu — Blue Lock Chronicles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0F1C;
+  --bg-panel:#0F1830;
+  --bg-panel-2:#152140;
+  --line:#26355A;
+  --lock:#2E7DE0;
+  --lock-dim:#1B4C8C;
+  --ego:#E8562E;
+  --ego-dim:#8C3016;
+  --jade:#3FA0A6;
+  --jade-dim:#245F63;
+  --gold:#C9A66B;
+  --paper:#ECE3CF;
+  --ink:#E8ECF5;
+  --ink-dim:#94A0BE;
+  --danger:#A23B2E;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:'Work Sans',sans-serif;}
+body{
+  min-height:100vh;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(201,166,107,0.02) 0px, rgba(201,166,107,0.02) 1px, transparent 1px, transparent 26px),
+    radial-gradient(ellipse at 20% -10%, rgba(46,125,224,0.22), transparent 55%),
+    radial-gradient(ellipse at 100% 0%, rgba(232,86,46,0.14), transparent 45%);
+}
+h1,h2,h3,.serif{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.5px;}
+#app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;padding-bottom:64px;}
+button{font-family:inherit;cursor:pointer;}
+::selection{background:var(--lock-dim);}
+
+/* ---- Splash ---- */
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;gap:18px;}
+.splash .mon{font-size:40px;letter-spacing:6px;color:var(--gold);opacity:.85;}
+.splash h1{font-size:26px;margin:0;letter-spacing:1px;color:var(--ink);}
+.splash p{color:var(--ink-dim);font-size:14px;line-height:1.6;max-width:280px;margin:0;font-family:'Work Sans',sans-serif;}
+.btn-main{
+  margin-top:14px;background:var(--lock);color:var(--paper);border:none;
+  padding:14px 34px;font-size:15px;font-weight:700;letter-spacing:.5px;
+  clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+.btn-main:active{transform:translateY(1px);}
+.btn-ghost{
+  background:transparent;color:var(--ink-dim);border:1px solid var(--line);
+  padding:10px 22px;font-size:13px;
+}
+
+/* ---- Panels ---- */
+.panel{
+  background:var(--bg-panel);
+  border:1px solid var(--line);
+  position:relative;
+  padding:16px;
+  margin:0 14px 14px;
+}
+.panel::before{
+  content:'';position:absolute;top:-1px;left:-1px;width:10px;height:10px;
+  border-top:2px solid var(--gold);border-left:2px solid var(--gold);opacity:.6;
+}
+.panel::after{
+  content:'';position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;
+  border-bottom:2px solid var(--gold);border-right:2px solid var(--gold);opacity:.6;
+}
+.panel h2{margin:0 0 10px;font-size:16px;color:var(--gold);}
+.panel h3{margin:0 0 6px;font-size:14px;color:var(--ink);}
+
+/* ---- Top status bar ---- */
+.statusbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--bg-panel-2);border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:5;font-size:12px;color:var(--ink-dim);
+}
+.statusbar b{color:var(--ink);}
+.statusbar .rankchip{
+  color:var(--gold);border:1px solid var(--gold);padding:2px 8px;font-size:11px;
+  clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+}
+
+/* ---- Character card ---- */
+.charcard{display:flex;align-items:center;gap:12px;padding:14px;margin:12px 14px 6px;
+  background:linear-gradient(135deg,var(--bg-panel-2),var(--bg-panel));border:1px solid var(--line);}
+.avatar{
+  width:56px;height:56px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  border:2px solid var(--gold);background:var(--bg);
+}
+.charcard .info{flex:1;min-width:0;}
+.charcard .name{font-family:'Oswald',sans-serif;font-size:16px;color:var(--ink);letter-spacing:.5px;}
+.charcard .sub{font-size:11.5px;color:var(--ink-dim);margin-top:1px;}
+.power{font-size:11px;color:var(--gold);margin-top:3px;}
+
+.barwrap{margin:0 14px 10px;}
+.barlabel{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-dim);margin-bottom:3px;}
+.bar{height:7px;background:var(--bg-panel-2);border:1px solid var(--line);position:relative;overflow:hidden;}
+.bar > i{display:block;height:100%;background:var(--jade);}
+.bar.vig > i{background:var(--lock);}
+
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:8px;}
+.statrow{font-size:12px;}
+.statrow .lbl{display:flex;justify-content:space-between;color:var(--ink-dim);margin-bottom:3px;}
+.statrow .lbl b{color:var(--ink);font-weight:500;}
+.stbar{height:5px;background:var(--bg);border:1px solid var(--line);}
+.stbar>i{display:block;height:100%;background:var(--jade-dim);}
+
+/* ---- Hub tiles ---- */
+.tilegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px 14px;}
+.tile{
+  background:var(--bg-panel);border:1px solid var(--line);color:var(--ink);
+  padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-size:12.5px;position:relative;
+}
+.tile .ic{font-size:24px;}
+.tile .tile-sub{font-size:10.5px;color:var(--gold);}
+.tile:active{border-color:var(--gold);}
+.badge-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);}
+.badge-item:last-child{border-bottom:none;}
+.badge-item .ic{font-size:24px;width:34px;text-align:center;flex:none;}
+.badge-item.locked{opacity:.35;}
+.journal-entry{padding:10px 0;border-bottom:1px solid var(--line);}
+.journal-entry:last-child{border-bottom:none;}
+
+/* ---- Event / choices ---- */
+.eventtext{font-size:14.5px;line-height:1.65;color:var(--ink);margin-bottom:14px;white-space:pre-line;font-family:'Work Sans',sans-serif;}
+.choice{
+  display:block;width:100%;text-align:left;background:var(--bg-panel-2);
+  border:1px solid var(--line);color:var(--ink);padding:12px 14px;margin-bottom:8px;
+  font-size:13.5px;line-height:1.4;transition:border-color .15s;font-family:'Work Sans',sans-serif;
+}
+.choice:active{border-color:var(--gold);}
+.choice .tag{display:block;font-size:10.5px;color:var(--ego);margin-top:4px;letter-spacing:.3px;}
+
+/* ---- Bottom nav ---- */
+.bottomnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+  display:flex;background:var(--bg-panel-2);border-top:1px solid var(--line);z-index:6;
+}
+.bottomnav button{
+  flex:1;background:none;border:none;color:var(--ink-dim);padding:9px 0 7px;font-size:10.5px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.bottomnav button .ic{font-size:18px;}
+.bottomnav button.active{color:var(--gold);}
+.bottomnav button.active .ic{filter:drop-shadow(0 0 4px rgba(201,166,107,.5));}
+
+/* ---- Reroll wheel ---- */
+.wheelbox{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0;}
+.wheelslot{
+  width:180px;height:180px;border-radius:50%;border:3px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;font-size:54px;background:var(--bg);
+  position:relative;
+}
+.oddslist{width:100%;font-size:11.5px;color:var(--ink-dim);}
+.oddslist .row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--line);}
+
+/* ---- forms ---- */
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;color:var(--ink-dim);margin-bottom:6px;}
+.field input[type=text]{
+  width:100%;background:var(--bg);border:1px solid var(--line);color:var(--ink);
+  padding:10px 12px;font-size:14px;font-family:inherit;
+}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;}
+.pill{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink-dim);
+  padding:8px 14px;font-size:13px;
+}
+.pill.sel{border-color:var(--gold);color:var(--gold);background:var(--bg-panel-2);}
+
+.centered{text-align:center;}
+.small{font-size:11.5px;color:var(--ink-dim);}
+.divider{height:1px;background:var(--line);margin:14px 0;}
+.ceremony{
+  position:fixed;inset:0;background:rgba(4,7,14,.92);z-index:20;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+}
+.ceremony .inner{
+  border:1px solid var(--gold);background:var(--bg-panel);padding:28px 22px;text-align:center;
+  max-width:340px;
+}
+.ceremony h2{color:var(--gold);font-size:20px;margin:0 0 10px;}
+.ceremony p{font-size:13.5px;line-height:1.6;color:var(--ink);margin:0 0 18px;white-space:pre-line;font-family:'Work Sans',sans-serif;}
+
+/* THEME-SPECIAL : Blue Lock — stade nocturne, grille hexagonale, néon bleu/orange, panneaux obliques */
+:root{--bg:#050912;--bg-panel:#0A1428;--bg-panel-2:#102044;--line:#1E4C9A;--gold:#6FC3FF;--ink:#EAF2FF;}
+body{background-color:#050912;background-image:
+ linear-gradient(60deg,rgba(46,125,224,.10) 25%,transparent 25.5%,transparent 75%,rgba(46,125,224,.10) 75%),
+ linear-gradient(120deg,rgba(46,125,224,.10) 25%,transparent 25.5%,transparent 75%,rgba(46,125,224,.10) 75%),
+ radial-gradient(ellipse at 20% -10%,rgba(46,125,224,.40),transparent 55%),
+ radial-gradient(ellipse at 100% 0%,rgba(232,86,46,.28),transparent 45%);
+ background-size:40px 70px,40px 70px,100% 100%,100% 100%;}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px);}
+h1,h2,h3,.serif{font-family:'Orbitron','Oswald',sans-serif!important;letter-spacing:1.5px;}
+.splash h1{font-size:28px;color:#fff;text-shadow:0 0 12px #2E7DE0,0 0 28px #2E7DE0;}
+.splash .mon{font-size:64px;filter:drop-shadow(0 0 14px #E8562E);opacity:1;animation:bl-pulse 1.8s ease-in-out infinite;}
+@keyframes bl-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.panel{border:1px solid var(--lock);border-radius:0;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));box-shadow:0 0 18px rgba(46,125,224,.25);}
+.panel h2{color:var(--gold);text-shadow:0 0 8px rgba(111,195,255,.6);font-size:14px;}
+.btn-main{background:linear-gradient(90deg,#E8562E,#B03A18)!important;border:none!important;border-radius:0!important;transform:skewX(-8deg);box-shadow:0 0 18px rgba(232,86,46,.6);font-family:'Orbitron',sans-serif;font-weight:700;}
+.btn-ghost{border-radius:0!important;border-color:var(--lock)!important;}
+.choice{border:1px solid var(--lock);border-radius:0;border-left:5px solid var(--ego);background:#0A1630;}
+.choice:active{box-shadow:0 0 12px var(--lock);}
+.tile{border:1px solid var(--lock);border-radius:0;box-shadow:inset 0 -3px 0 var(--ego);}
+.bar{border-radius:0;}
+.bar>i{background:linear-gradient(90deg,#1B4C8C,#6FC3FF);}
+.bar.vig>i{background:linear-gradient(90deg,#8C3016,#E8562E);}
+.statusbar{border-bottom:1px solid var(--lock);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============================= DATA ============================= */
+const POSITIONS = [
+ {id:'attaquant', icon:'⚽', name:'Attaquant', desc:"Toujours à l'affût du moindre espace devant le but.", bonus:{combat:3}},
+ {id:'ailier', icon:'💨', name:'Ailier', desc:"Vitesse pure et débordements sur les côtés.", bonus:{endurance:3}},
+ {id:'milieu_off', icon:'🎯', name:'Milieu Offensif', desc:"Le dernier passeur avant le but, entre les lignes.", bonus:{technique:3}},
+ {id:'milieu_def', icon:'🛡️', name:'Milieu Défensif', desc:"Le verrou qui protège la défense et relance le jeu.", bonus:{esprit:3}},
+ {id:'defenseur', icon:'🧱', name:'Défenseur', desc:"Le dernier rempart avant le gardien, intraitable dans les duels.", bonus:{combat:2,endurance:1}},
+ {id:'gardien', icon:'🧤', name:'Gardien', desc:"Seul face à tous, le dernier geste qui change un match.", bonus:{esprit:2,technique:1}},
+];
+const POS_ICON = {}; POSITIONS.forEach(p=>POS_ICON[p.id]=p);
+
+const STYLES = [
+ {id:'finisseur',name:"Finisseur Instinctif",icon:'⚽',rarity:'Commun',w:18,mentor:'Renzo Katsuragi',desc:"Un flair inné pour se trouver toujours au bon endroit devant le but."},
+ {id:'dribbleur',name:"Dribbleur Explosif",icon:'🌀',rarity:'Commun',w:15,mentor:'Mika Arlette',desc:"Une vitesse et une agilité qui déstabilisent n'importe quelle défense."},
+ {id:'passeur',name:"Passeur Visionnaire",icon:'🎯',rarity:'Commun',w:14,mentor:'Denis Okafor',desc:"Une lecture du jeu qui transforme chaque passe en opportunité."},
+ {id:'libero',name:"Libéro Défensif",icon:'🛡️',rarity:'Commun',w:12,mentor:'Ines Saldana',desc:"Un dernier rempart capable de tout anticiper."},
+ {id:'ailier',name:"Ailier Fulgurant",icon:'💨',rarity:'Peu commun',w:11,mentor:'Théo Vancram',desc:"Une vitesse pure qui grille tous les concurrents sur le côté."},
+ {id:'frappeur',name:"Frappeur Longue Distance",icon:'🚀',rarity:'Peu commun',w:9,mentor:'Otto Reinholt',desc:"Une frappe si puissante qu'elle surprend depuis n'importe quelle distance."},
+ {id:'createur',name:"Milieu Créatif",icon:'🎨',rarity:'Rare',w:7,mentor:'Lucia Ferrante',desc:"Un créateur de jeu capable d'inventer l'inattendu."},
+ {id:'pressing',name:"Pressing Implacable",icon:'🔥',rarity:'Rare',w:6,mentor:'Marek Dvorsky',desc:"Une intensité défensive qui étouffe l'adversaire dès la perte du ballon."},
+ {id:'polyvalent',name:"Joueur Polyvalent",icon:'🔄',rarity:'Rare',w:5,mentor:'Samir Boutrous',desc:"Capable de s'adapter à n'importe quel poste selon les besoins de l'équipe."},
+ {id:'strategue',name:"Stratège de Terrain",icon:'🧠',rarity:'Épique',w:3.5,mentor:'Elena Kowalska',desc:"Une intelligence de jeu qui dicte le rythme du match."},
+ {id:'monstre',name:"Monstre Physique",icon:'💪',rarity:'Épique',w:2,mentor:'Bjorn Halvard',desc:"Une puissance et une résistance qui écrasent physiquement l'adversaire."},
+ {id:'genie',name:"Génie du But",icon:'🌟',rarity:'Légendaire',w:1.5,mentor:'Ryo Amasaki',desc:"Un talent si rare qu'il redéfinit ce qu'est un buteur."},
+ {id:'anomalie',name:"Anomalie Générationnelle",icon:'👁️',rarity:'Mythique',w:0.5,mentor:"— entraîneur introuvable —",desc:"Un phénomène unique en son genre, que le football ne voit qu'une fois par génération."},
+];
+const RARITY_COLOR = {Commun:'#9AA79E','Peu commun':'#7FA88F',Rare:'#7CA7C9',Épique:'#B08AD6',Légendaire:'#C9A66B',Mythique:'#D9484F'};
+
+const RANKS = ["Candidat anonyme","Membre d'une petite équipe","Rescapé de la Première Sélection","Titulaire d'équipe restreinte","Rescapé de la Deuxième Sélection","Titulaire confirmé","Membre de l'équipe Japon U-20","Titulaire international U-20","Joueur professionnel recruté","Titulaire en club professionnel","Capitaine d'équipe","Numéro 9 du Japon"];
+
+const GROUPS = [
+ {id:'medicale',name:'Bastard München',icon:'⚫'},
+ {id:'scientifique',name:'Paris X Gen',icon:'🔵'},
+ {id:'eclaireur',name:'Manshine City',icon:'🩵'},
+ {id:'elite',name:'Ubers',icon:'🟠'},
+ {id:'formation',name:'FC Barcha',icon:'🔴'},
+ {id:'secrete',name:'Équipe Japon U-20',icon:'🇯🇵'},
+];
+
+const QUIZ = [
+ {q:"Comment appelle-t-on le programme d'entraînement isolé visant à créer le meilleur buteur du Japon ?",a:["Le Programme Ego","Le Blue Lock","Le Projet Numéro 9","La Sélection Nationale"],c:1},
+ {q:"Quel est l'objectif ultime de tous les candidats du programme ?",a:["Devenir capitaine","Devenir le meilleur passeur","Devenir l'attaquant absolu (le Numéro 9) du Japon","Devenir entraîneur"],c:2},
+ {q:"Comment appelle-t-on la compétition qui oppose les clubs formés après le programme ?",a:["La Coupe du Monde U-20","La Neo Egoist League","Le Championnat des Clubs","La Ligue des Champions"],c:1},
+ {q:"Quelle qualité le programme cherche-t-il avant tout à réveiller chez ses candidats ?",a:["L'esprit d'équipe avant tout","L'ego et l'instinct individuel de but","La discipline tactique","L'endurance physique"],c:1},
+ {q:"Comment appelle-t-on la toute première phase d'élimination du programme ?",a:["La Deuxième Sélection","La Première Sélection","La Sélection Finale","L'Examen d'Entrée"],c:1},
+];
+
+const STYLE_ICON = {}; STYLES.forEach(s=>STYLE_ICON[s.id]=s);
+
+const FAMILIES = [
+ {id:'lignee', icon:'⚽', name:'Lignée de footballeurs', weight:8, desc:"Une famille de joueurs professionnels sur plusieurs générations. Le ballon fait partie de toi depuis le berceau.",
+  bonus:{technique:3,fame:3}, particulariteName:"Héritage du Ballon", particulariteDesc:"Les gains de Technique obtenus à l'entraînement sont amplifiés.", mult:{technique:1.3}},
+ {id:'ordinaire', icon:'🏠', name:'Famille ordinaire, supportrice inconditionnelle', weight:22, desc:"Des parents qui ne comprennent pas toujours le programme, mais qui y croient plus que quiconque.",
+  bonus:{esprit:2,lien:2}, particulariteName:"Racines solides", particulariteDesc:"Les liens que tu tisses (coéquipiers, romance) se renforcent plus vite.", mult:{lien:1.3}},
+ {id:'orphelin', icon:'🍃', name:'Élevé(e) en centre de formation', weight:18, desc:"Tu as grandi dans un centre de formation, sans famille pour t'attendre à la sortie.",
+  bonus:{endurance:3,lien:-2}, particulariteName:"Autodidacte", particulariteDesc:"Les gains de Combat et d'Endurance obtenus sur le terrain sont amplifiés.", mult:{combat:1.2,endurance:1.2}},
+ {id:'aucune', icon:'❔', name:'Origine inconnue', weight:9, desc:"Tu ne sais presque rien de ta vie avant le programme.",
+  bonus:{esprit:1,endurance:1}, particulariteName:"Page blanche", particulariteDesc:"Aucun passif hérité — mais tous les dons aléatoires rencontrés sur ta route sont légèrement plus généreux.", mult:{}, boonBonus:true},
+ {id:'agents', icon:'💰', name:"Famille d'agents sportifs", weight:10, desc:"Une famille habituée aux contrats, aux sponsors et aux coulisses du football professionnel.",
+  bonus:{esprit:1,fame:3}, particulariteName:"Réseau de contacts", particulariteDesc:"Les gains de Renommée sont plus importants tout au long de la voie.", mult:{fame:1.3}},
+ {id:'dechue', icon:'🥀', name:"Famille d'un club historique déchu", weight:8, desc:"Un nom autrefois respecté dans le football local, aujourd'hui tombé dans l'oubli. Tu dois le relever.",
+  bonus:{combat:2,esprit:-1,fame:-3}, particulariteName:"Besoin de revanche", particulariteDesc:"Les gains de Combat obtenus sur le terrain sont nettement amplifiés.", mult:{combat:1.3}},
+ {id:'immigree', icon:'🌍', name:'Famille immigrée, double culture', weight:9, desc:"Une famille partagée entre deux pays, deux écoles de football, deux façons de voir le jeu.",
+  bonus:{technique:2,esprit:2}, particulariteName:"Double Formation", particulariteDesc:"Les gains de Technique et d'Esprit sont amplifiés.", mult:{technique:1.2,esprit:1.2}},
+ {id:'rue', icon:'🏙️', name:'Famille modeste de quartier populaire', weight:10, desc:"Tu as appris à jouer dans la rue, sur du bitume, bien avant de fouler une vraie pelouse.",
+  bonus:{combat:3,technique:1}, particulariteName:"Foot de Rue", particulariteDesc:"Les gains de Combat sont nettement amplifiés.", mult:{combat:1.25}},
+ {id:'athletes', icon:'🏅', name:'Famille de sportifs de haut niveau', weight:8, desc:"Une famille d'athlètes accomplis dans une autre discipline, où l'exigence physique est la norme.",
+  bonus:{endurance:3,combat:1}, particulariteName:"Discipline Athlétique", particulariteDesc:"Les gains d'Endurance sont nettement amplifiés.", mult:{endurance:1.3}},
+ {id:'fratrie', icon:'👨‍👩‍👧‍👦', name:'Grande fratrie bruyante', weight:8, desc:"Une famille nombreuse où il fallait déjà se battre pour toucher le ballon à table.",
+  bonus:{lien:3,endurance:1}, particulariteName:"Esprit de Meute", particulariteDesc:"Les liens que tu tisses se renforcent nettement plus vite.", mult:{lien:1.25}},
+];
+const FAM_ICON = {}; FAMILIES.forEach(f=>FAM_ICON[f.id]=f);
+function randomFamily(){ return weightedPick(FAMILIES.map(f=>({...f,w:f.weight}))); }
+
+const BOONS = [
+ {icon:'🎁',name:'Don de rapidité',text:"Une intuition soudaine affine tes réflexes pour de bon.",eff:{combat:3}},
+ {icon:'🩺',name:'Kiné providentiel',text:"Le kinésithérapeute du centre te remet sur pied plus vite que prévu.",eff:{vigueur:16}},
+ {icon:'📹',name:'Analyse vidéo révélatrice',text:"En revisionnant tes matchs, tu repères un détail qui change tout.",eff:{technique:4}},
+ {icon:'💪',name:"Poussée physique",text:"Ton corps franchit un palier sans prévenir.",eff:{endurance:4}},
+ {icon:'🗣️',name:'Réputation grandissante',text:"On commence à parler de toi dans les couloirs du centre, en bien.",eff:{fame:4}},
+ {icon:'🤝',name:'Nouvelle alliance',text:"Un coéquipier croisé au hasard devient un soutien fidèle.",eff:{lien:4}},
+ {icon:'🌙',name:'Vision fugace',text:"Une vision trouble t'apprend quelque chose sur ton propre style de jeu.",eff:{esprit:4}},
+ {icon:'⚠️',name:'Mauvais présage',text:"Une petite alerte physique te pousse à rester prudent.",eff:{vigueur:-10,esprit:-2}},
+ {icon:'👟',name:'Crampons retravaillés par un équipementier itinérant',text:"Un artisan de passage ajuste ton équipement sans rien demander en retour.",eff:{combat:3,technique:1}},
+ {icon:'⚽',name:'Un souvenir de la lignée',text:"Un geste appris enfant, presque oublié, te revient naturellement.",eff:{technique:3,fame:1},familyReq:'lignee'},
+ {icon:'✉️',name:'Un message de chez toi',text:"Des nouvelles de ta famille arrivent, simples mais réconfortantes.",eff:{esprit:2,lien:3},familyReq:'ordinaire'},
+ {icon:'🔥',name:"Encore une fois seul face à l'épreuve",text:"Personne pour te rattraper si tu tombes — alors tu ne tombes pas.",eff:{combat:3,endurance:2},familyReq:'orphelin'},
+ {icon:'🧭',name:'Une intuition sans origine',text:"Sans passé pour te définir, tu inventes ta propre méthode, étrangement efficace.",eff:{esprit:3,technique:1},familyReq:'aucune'},
+ {icon:'🪙',name:'Un contact familial rend service',text:"Un ancien partenaire de ta famille te fournit une information précieuse.",eff:{fame:3,esprit:1},familyReq:'agents'},
+ {icon:'🖤',name:'Le poids du nom déchu',text:"On murmure encore le nom de ta famille avec mépris — la rage te rend plus fort.",eff:{combat:4,esprit:-1},familyReq:'dechue'},
+ {icon:'🌍',name:'Un principe appris ailleurs',text:"Une méthode apprise dans l'autre pays de ta famille te revient au bon moment.",eff:{technique:3,esprit:1},familyReq:'immigree'},
+ {icon:'🏙️',name:'Un vieux réflexe de rue',text:"Un geste appris sur le bitume te sort d'une situation délicate avec panache.",eff:{combat:3,lien:1},familyReq:'rue'},
+ {icon:'🏅',name:'La discipline familiale',text:"Une rigueur héritée de ta famille d'athlètes te pousse à te dépasser encore.",eff:{endurance:3,esprit:1},familyReq:'athletes'},
+ {icon:'👨‍👩‍👧‍👦',name:'Un appel de la fratrie',text:"Un message bruyant et chaleureux de toute ta famille te redonne le sourire.",eff:{lien:3,esprit:1},familyReq:'fratrie'},
+];
+
+const TRAININGS = [
+ {cat:'Finition', icon:'⚽', name:'Séance de tirs cadrés', desc:"Répéter les frappes jusqu'à la précision parfaite.", eff:{technique:3,vigueur:-4}},
+ {cat:'Finition', icon:'⚽', name:'Finition sous pression', desc:"S'entraîner à conclure avec un adversaire dans le dos.", eff:{combat:3,esprit:-1,vigueur:-5}},
+ {cat:'Finition', icon:'⚽', name:'Répétition de gestes de but', desc:"Automatiser les mouvements clés devant la cage.", eff:{technique:2,combat:1,vigueur:-3}},
+ {cat:'Finition', icon:'⚽', name:'Frappes enchaînées', desc:"Multiplier les tirs dans des conditions variées.", eff:{technique:2,endurance:1,vigueur:-4}},
+ {cat:'Dribble', icon:'🌀', name:'Parcours de dribble chronométré', desc:"Enchaîner les plots à pleine vitesse.", eff:{technique:3,endurance:1,vigueur:-4}},
+ {cat:'Dribble', icon:'🌀', name:'Duels 1 contre 1', desc:"S'opposer à un adversaire direct pour tester tes appuis.", eff:{combat:2,technique:2,vigueur:-5}},
+ {cat:'Dribble', icon:'🌀', name:'Feintes et crochets', desc:"Travailler les gestes techniques qui déstabilisent.", eff:{technique:3,esprit:1,vigueur:-3}},
+ {cat:'Dribble', icon:'🌀', name:'Conduite de balle sous contrainte', desc:"Garder le contrôle même en espace réduit.", eff:{technique:2,combat:1,vigueur:-3}},
+ {cat:'Passe', icon:'🎯', name:'Précision de passe longue', desc:"Viser juste sur de longues distances.", eff:{technique:2,esprit:2,vigueur:-3}},
+ {cat:'Passe', icon:'🎯', name:'Jeu à une touche', desc:"Accélérer la circulation du ballon avec tes partenaires.", eff:{technique:2,lien:2,vigueur:-3}},
+ {cat:'Passe', icon:'🎯', name:'Vision de jeu', desc:"Ateliers tactiques pour anticiper les mouvements adverses.", eff:{esprit:3,technique:1,vigueur:-4}},
+ {cat:'Passe', icon:'🎯', name:'Centres et transversales', desc:"Travailler la précision sur les longues ouvertures.", eff:{technique:2,fame:1,vigueur:-3}},
+ {cat:'Physique', icon:'💪', name:'Musculation intensive', desc:"Renforcer ta puissance physique en salle.", eff:{endurance:4,vigueur:-6}},
+ {cat:'Physique', icon:'💪', name:'Sprint et vitesse pure', desc:"Travailler l'explosivité sur courte distance.", eff:{endurance:3,combat:1,vigueur:-5}},
+ {cat:'Physique', icon:'💪', name:"Circuit d'endurance", desc:"Repousser tes limites cardio sur la durée.", eff:{endurance:4,esprit:-1,vigueur:-6}},
+ {cat:'Physique', icon:'💪', name:'Renforcement des appuis', desc:"Travailler la stabilité et l'explosivité des jambes.", eff:{endurance:2,combat:2,vigueur:-5}},
+ {cat:'Mental', icon:'🧠', name:'Séance avec le préparateur mental', desc:"Travailler ta confiance et ta gestion du stress.", eff:{esprit:4,vigueur:-2}},
+ {cat:'Mental', icon:'🧠', name:'Visualisation de match', desc:"Répéter mentalement les situations de jeu.", eff:{esprit:3,technique:1,vigueur:-2}},
+ {cat:'Mental', icon:'🧠', name:'Simulation de match sous pression', desc:"Reproduire l'intensité d'un vrai match pour t'endurcir.", eff:{esprit:3,combat:1,vigueur:-4}},
+ {cat:'Mental', icon:'🧠', name:'Journal de progression', desc:"Prendre du recul sur tes matchs récents.", eff:{esprit:2,lien:1,vigueur:-1}},
+ {cat:'Tactique', icon:'📋', name:'Étude vidéo collective', desc:"Analyser les matchs avec le reste de l'équipe.", eff:{esprit:2,lien:2,vigueur:-2}},
+ {cat:'Tactique', icon:'📋', name:'Travail de placement défensif', desc:"Apprendre à couper les lignes de passe adverses.", eff:{technique:2,endurance:1,vigueur:-3}},
+ {cat:'Tactique', icon:'📋', name:"Répétition de schémas d'équipe", desc:"Automatiser les mouvements collectifs avec tes coéquipiers.", eff:{lien:3,technique:1,vigueur:-3}},
+ {cat:'Tactique', icon:'📋', name:'Analyse individuelle avec le coach', desc:"Décortiquer ton propre style avec ton coach.", eff:{technique:2,fame:1,vigueur:-2}},
+ {cat:'Récupération', icon:'🛌', name:'Repos complet', desc:"Une journée entière consacrée à la récupération.", eff:{vigueur:20}},
+ {cat:'Récupération', icon:'🛌', name:'Massage et soins', desc:"Un passage chez le kiné pour repartir plus léger.", eff:{vigueur:15,esprit:1}},
+ {cat:'Récupération', icon:'🛌', name:'Sommeil et nutrition', desc:"Optimiser ton hygiène de vie sur quelques jours.", eff:{vigueur:14,endurance:1}},
+];
+
+const BADGES = [
+ {id:'premier_pas', icon:'👣', name:'Premier Pas', desc:"Franchir le premier chapitre de ta voie.", check: s=> s.turn>=1},
+ {id:'legende', icon:'👟', name:'Objet Légendaire', desc:"Obtenir un objet unique au fil d'une rencontre.", check: s=> s.items.length>=1},
+ {id:'lien_sincere', icon:'💞', name:'Lien Sincère', desc:"Nouer une relation amoureuse.", check: s=> !!s.romanceName},
+ {id:'brigade', icon:'👕', name:'Sous un Maillot', desc:"Rejoindre un club.", check: s=> !!s.brigade},
+ {id:'cercle_secret', icon:'🇯🇵', name:'Sélection Japon', desc:"Intégrer l'équipe Japon U-20.", check: s=> s.inSecretBrigade},
+ {id:'survivant', icon:'🩹', name:'Survivant', desc:"Terminer un chapitre avec moins de 10 de vigueur.", check: s=> s.stats.vigueur<10},
+ {id:'sommet', icon:'👑', name:'Sommet Atteint', desc:"Atteindre le rang maximal de ta voie.", check: s=> s.rank>=rankMax()},
+ {id:'tirage_rare', icon:'🌟', name:'Tirage Rare', desc:"Obtenir un style de jeu Légendaire ou Mythique.", check: s=> powerObj() && (powerObj().rarity==='Légendaire'||powerObj().rarity==='Mythique')},
+ {id:'chute', icon:'💔', name:'Fin de Carrière', desc:"Perdre une voie sur une blessure grave.", check: s=> s.endReason==='blessure de fin de carrière'},
+];
+let unlockedBadges = [];
+async function loadBadges(){
+  try{ const r = await window.storage.get('bluelock-badges', false); if(r) unlockedBadges = JSON.parse(r.value); }catch(e){}
+}
+async function saveBadges(){
+  try{ await window.storage.set('bluelock-badges', JSON.stringify(unlockedBadges), false); }catch(e){}
+}
+function evaluateBadges(){
+  if(!state) return;
+  let changed = false;
+  BADGES.forEach(b=>{
+    if(!unlockedBadges.includes(b.id) && b.check(state)){
+      unlockedBadges.push(b.id);
+      changed = true;
+    }
+  });
+  if(changed) saveBadges();
+}
+
+/* ============================= EVENTS ============================= */
+// tier: 0 early (rank 0-3), 1 mid (4-7), 2 late (8+)
+const EVENTS = [
+ {id:'e1',tier:0,text:"Ton premier jour au centre. Les autres candidats te jaugent du regard, prêts à tout pour survivre au programme.",
+  choices:[
+   {label:"Provoquer un duel dès le premier jour",tag:"Risqué",eff:{combat:3,endurance:1,fame:2,vigueur:-8},fail:0.18,failEff:{vigueur:-15,esprit:-2},failText:"Le duel tourne à ton désavantage et tu t'en sors épuisé."},
+   {label:"Observer le groupe avant d'agir",tag:"Prudent",eff:{lien:3,esprit:2,vigueur:-3}},
+   {label:"Te concentrer sur tes propres gammes techniques",tag:"Technique",eff:{technique:3,esprit:1,vigueur:-4}},
+  ]},
+ {id:'e2',tier:0,text:"Ton coach te fait répéter un mouvement de base pendant des heures, encore et encore.",
+  choices:[
+   {label:"Persévérer sans broncher",eff:{technique:4,endurance:2,vigueur:-6}},
+   {label:"Demander à comprendre le principe avant de répéter",eff:{technique:2,esprit:3,vigueur:-3}},
+   {label:"Proposer ta propre variante",tag:"Audacieux",eff:{technique:3,combat:2,esprit:-1,vigueur:-5}},
+  ]},
+ {id:'e3',tier:0,text:"Un coéquipier te propose de partager son repas après un entraînement épuisant.",
+  choices:[
+   {label:"Accepter et discuter de vos parcours",eff:{lien:4,esprit:1}},
+   {label:"Rester silencieux, économiser tes forces",eff:{endurance:2,esprit:-1}},
+   {label:"Décliner poliment, tu préfères t'entraîner encore",eff:{technique:2,lien:-1}},
+  ]},
+ {id:'e4',tier:1,brigade:true,text:"Une opportunité se présente : plusieurs clubs de la Neo Egoist League repèrent ton potentiel.",
+  choices:[
+   {label:"Postuler pour Bastard München ⚫",eff:{esprit:3,vigueur:-2},setBrigade:'medicale'},
+   {label:"Postuler pour Paris X Gen 🔵",eff:{technique:3,vigueur:-2},setBrigade:'scientifique'},
+   {label:"Postuler pour Manshine City 🩵",eff:{endurance:3,vigueur:-2},setBrigade:'eclaireur'},
+   {label:"Rester concentré sur le programme pour l'instant",eff:{combat:2,vigueur:-1}},
+  ]},
+ {id:'e5',tier:1,text:"Une rumeur circule : un rival redoutable écrase tous ses adversaires en ce moment. Certains veulent le défier de front, d'autres préfèrent observer.",
+  choices:[
+   {label:"Le provoquer directement",tag:"Risqué",eff:{combat:4,fame:3,vigueur:-12},fail:0.22,failEff:{vigueur:-20,fame:-2},failText:"L'affrontement tourne mal, tu quittes le terrain diminué."},
+   {label:"Élaborer une stratégie avec ton équipe",eff:{esprit:3,lien:2,technique:1,vigueur:-6}},
+   {label:"Laisser les autres s'en charger, observer et apprendre",eff:{esprit:2,technique:1,vigueur:-2}},
+  ]},
+ {id:'e6',tier:1,romance:true,text:"Tu croises quelqu'un qui capte ton attention plus que de raison, au détour d'un entraînement commun.",
+  choices:[
+   {label:"Prendre le temps de discuter malgré la fatigue",eff:{lien:3,esprit:1,vigueur:-2},setRomance:true},
+   {label:"Rester concentré sur le programme",eff:{combat:1,lien:-1}},
+   {label:"Lui proposer de se revoir après l'entraînement",eff:{lien:4,vigueur:-1},setRomance:true},
+  ]},
+ {id:'e7',tier:1,mentor:true,text:"Ton coach t'annonce un test personnel : reproduire un enchaînement technique avancé sans aide, devant lui.",
+  choices:[
+   {label:"Tenter l'enchaînement complet, quitte à échouer",tag:"Tout ou rien",eff:{technique:5,vigueur:-8},fail:0.2,failEff:{esprit:-2,vigueur:-4},failText:"Tu échoues, mais ton coach note ta détermination."},
+   {label:"Exécuter une version plus sûre et maîtrisée",eff:{technique:3,esprit:2,vigueur:-4}},
+   {label:"Demander une dernière démonstration avant d'essayer",eff:{technique:2,lien:1,vigueur:-2}},
+  ]},
+ {id:'e8',tier:1,text:"Un rival de ta génération te provoque ouvertement sur tes progrès.",
+  choices:[
+   {label:"Accepter un duel amical pour trancher",eff:{combat:3,technique:2,lien:1,vigueur:-6}},
+   {label:"Ignorer la provocation, continuer ton chemin",eff:{esprit:3,lien:-1}},
+   {label:"Retourner la provocation avec un défi encore plus grand",tag:"Audacieux",eff:{combat:2,fame:2,esprit:-1,vigueur:-4}},
+  ]},
+ {id:'e9',tier:2,text:"Un match de grande ampleur se prépare, réunissant plusieurs équipes. Les coachs demandent des volontaires pour le poste clé.",
+  choices:[
+   {label:"Te porter volontaire en position offensive",tag:"Très risqué",eff:{combat:5,fame:4,vigueur:-16},fail:0.28,failEff:{vigueur:-28,esprit:-3},failText:"Tu termines le match sur les rotules, mais tu as tout donné."},
+   {label:"Assurer le soutien et la coordination",eff:{esprit:3,lien:3,vigueur:-8}},
+   {label:"Proposer une tactique risquée mais brillante",eff:{technique:4,esprit:2,fame:2,vigueur:-10}},
+  ]},
+ {id:'e10',tier:2,secret:true,text:"Des indices étranges — des convocations discrètes, des regards insistants des sélectionneurs — laissent penser qu'on t'observe de plus près.",
+  choices:[
+   {label:"Suivre discrètement la piste des indices",tag:"Enquêter",eff:{esprit:3,technique:2,vigueur:-4},clue:true},
+   {label:"Faire comme si tu n'avais rien remarqué",eff:{esprit:1}},
+   {label:"En parler ouvertement à ton entourage",eff:{lien:2,esprit:-1}},
+  ]},
+ {id:'e11',tier:2,needRomance:true,text:"Ta relation s'approfondit. Un moment de calme, rare, s'offre à vous deux.",
+  choices:[
+   {label:"Lui parler sincèrement de tes doutes",eff:{lien:5,esprit:2,vigueur:2}},
+   {label:"Profiter du moment sans rien dire de lourd",eff:{lien:3,vigueur:4}},
+   {label:"Évoquer un futur ensemble, après tout ça",eff:{lien:6,esprit:1}},
+  ]},
+ {id:'e12',tier:2,text:"Un match décisif approche. Chaque choix pèsera lourd dans la suite de ta carrière.",
+  choices:[
+   {label:"Prendre tous les risques pour porter l'équipe",tag:"Sacrifice",eff:{lien:6,fame:3,vigueur:-20},fail:0.15,failEff:{vigueur:-30},failText:"Tu payes cher ce choix, mais l'équipe s'en sort."},
+   {label:"Tenir ta position avec méthode",eff:{combat:3,technique:2,vigueur:-10}},
+   {label:"Chercher à faire la différence à la source du jeu",eff:{combat:4,esprit:1,fame:2,vigueur:-14}},
+  ]},
+ {id:'e13',tier:0,text:"Dans la cafétéria du centre, tu surprends un candidat qui triche ouvertement sur son classement.",
+  choices:[
+   {label:"Le dénoncer directement",tag:"Franc",eff:{fame:2,lien:1,esprit:1}},
+   {label:"Le confronter discrètement en privé",eff:{lien:3,esprit:2}},
+   {label:"Ne pas te mêler des affaires des autres",eff:{esprit:-1,technique:1}},
+   {label:"T'en servir comme moyen de pression plus tard",tag:"Calcul",eff:{combat:2,fame:-1,lien:1}},
+  ]},
+ {id:'e14',tier:0,text:"Ton style de jeu se révèle pleinement pour la première fois lors d'un match d'évaluation. Ta manière de jouer surprend jusqu'à ton propre coach.",
+  choices:[
+   {label:"Observer la révélation avec une fierté silencieuse",eff:{esprit:2,fame:2}},
+   {label:"Remercier longuement ton coach",eff:{lien:3}},
+   {label:"Tester aussitôt tes limites lors d'un match improvisé",eff:{combat:3,technique:1,vigueur:-3}},
+  ]},
+ {id:'e16',tier:0,text:"Un rêve étrange te hante depuis plusieurs nuits — des fragments d'un avenir que tu ne reconnais qu'à moitié.",
+  choices:[
+   {label:"En parler à ton entourage",eff:{lien:2,esprit:1}},
+   {label:"Tenter de l'interpréter seul, en silence",eff:{esprit:3}},
+   {label:"L'ignorer et te concentrer sur l'entraînement",eff:{combat:1,technique:2}},
+  ]},
+ {id:'e17',tier:1,text:"Un coéquipier revient d'un match gravement touché physiquement. Il refuse qu'on prévienne le staff médical.",
+  choices:[
+   {label:"L'aider toi-même, en cachette",tag:"Loyauté",eff:{lien:5,esprit:1,vigueur:-6}},
+   {label:"Prévenir quand même le staff",eff:{esprit:2,fame:1,lien:-2}},
+   {label:"Le convaincre calmement de se faire aider",eff:{lien:3,esprit:2,vigueur:-2}},
+  ]},
+ {id:'e18',tier:1,text:"Une équipe rivale se moque ouvertement de ton style de jeu pendant un entraînement commun.",
+  choices:[
+   {label:"Leur prouver leur tort sur le terrain",tag:"Démonstration",eff:{combat:4,technique:2,vigueur:-6},fail:0.15,failEff:{esprit:-3,fame:-1},failText:"La démonstration tourne court, un peu d'orgueil en moins."},
+   {label:"Garder ton calme et continuer de progresser",eff:{esprit:3,technique:1}},
+   {label:"Répondre par l'humour pour désamorcer",eff:{lien:2,esprit:1}},
+  ]},
+ {id:'e20',tier:1,text:"Un jour de repos inattendu. Une sortie est organisée non loin du centre d'entraînement.",
+  choices:[
+   {label:"Te mêler au groupe et profiter du moment",eff:{lien:3,esprit:2,vigueur:8}},
+   {label:"En profiter pour t'entraîner dans le calme",eff:{technique:3,combat:1,vigueur:4}},
+   {label:"Observer de loin, ce n'est pas pour toi",eff:{esprit:1,vigueur:6}},
+  ]},
+ {id:'e21',tier:2,text:"Tu découvres qu'un coéquipier transmet des informations tactiques à une équipe rivale.",
+  choices:[
+   {label:"Le confronter directement, seul",tag:"Risqué",eff:{combat:2,fame:2,vigueur:-10},fail:0.2,failEff:{lien:-4,vigueur:-12},failText:"La confrontation dégénère et laisse des traces dans le vestiaire."},
+   {label:"Rapporter discrètement l'affaire au staff",eff:{esprit:3,fame:1}},
+   {label:"Chercher d'abord à comprendre ses raisons",eff:{esprit:2,lien:2,vigueur:-4}},
+  ]},
+ {id:'e22',tier:2,text:"Le sélectionneur national te convoque en personne pour évaluer si tu es prêt à intégrer les rangs les plus élevés.",
+  choices:[
+   {label:"Te présenter avec une assurance totale",tag:"Audacieux",eff:{fame:4,esprit:-1,combat:2}},
+   {label:"Répondre avec humilité et précision",eff:{esprit:3,technique:2,fame:2}},
+   {label:"Laisser tes statistiques passées parler pour toi",eff:{fame:3,technique:1}},
+  ]},
+ {id:'e24',tier:2,text:"Une vague de blessures frappe l'effectif, compliquant toutes les préparations en cours.",
+  choices:[
+   {label:"Continuer à t'entraîner coûte que coûte",tag:"Tenace",eff:{endurance:4,fame:1,vigueur:-12}},
+   {label:"Aider le staff à réorganiser les groupes",eff:{lien:4,fame:2,vigueur:-8}},
+   {label:"Lever le pied quelques jours, quitte à perdre du rythme",eff:{esprit:2,vigueur:2}},
+  ]},
+ {id:'e25',tier:0,text:"Ton premier vrai match éliminatoire approche. La peur d'être exclu et l'excitation se mélangent.",
+  choices:[
+   {label:"Foncer sans réfléchir, porté par l'instinct",tag:"Instinct",eff:{combat:4,esprit:-2,vigueur:-10},fail:0.2,failEff:{vigueur:-16,esprit:-3},failText:"Le match manque de mal tourner par manque de sang-froid."},
+   {label:"Appliquer scrupuleusement ce qu'on t'a enseigné",eff:{technique:3,combat:1,vigueur:-6}},
+   {label:"Prendre un instant pour respirer avant d'entrer sur le terrain",eff:{esprit:3,combat:1,vigueur:-4}},
+  ]},
+ {id:'e26',tier:1,text:"Au sein de ton équipe, une rivalité amicale se transforme peu à peu en vraie compétition.",
+  choices:[
+   {label:"Relever le défi avec sérieux",eff:{combat:2,technique:2,vigueur:-5}},
+   {label:"Transformer ça en entraînement collectif pour tout le monde",eff:{lien:4,technique:1,vigueur:-3}},
+   {label:"Laisser filer, ce n'est pas ta priorité",eff:{esprit:2,lien:-1}},
+  ]},
+ {id:'e27',tier:2,text:"Un coéquipier proche se blesse gravement et voit sa carrière menacée. La nouvelle te frappe plus fort que tu ne l'aurais cru.",
+  choices:[
+   {label:"Te consacrer entièrement à le soutenir, quitte à t'arrêter un temps",eff:{esprit:3,lien:2,vigueur:6}},
+   {label:"Transformer ta peine en détermination froide",tag:"Endurcissement",eff:{combat:4,esprit:-2,vigueur:-6}},
+   {label:"T'appuyer sur le reste de l'équipe pour tenir",eff:{lien:5,esprit:1,vigueur:-2}},
+  ]},
+ {id:'e28',tier:0,text:"Un enfant croisé près du centre d'entraînement te demande innocemment si tu as peur d'être éliminé.",
+  choices:[
+   {label:"Lui répondre honnêtement, sans rien cacher",eff:{esprit:2,lien:2}},
+   {label:"Le rassurer avec un mensonge bienveillant",eff:{lien:3,esprit:-1}},
+   {label:"Détourner la question avec humour",eff:{lien:1,esprit:1}},
+  ]},
+ {id:'e29',tier:1,text:"Un message te parvient d'un lieu que tu croyais avoir laissé loin derrière toi.",
+  choices:[
+   {label:"Le lire immédiatement",eff:{esprit:2,lien:2}},
+   {label:"Le garder de côté pour plus tard, le cœur trop lourd",eff:{esprit:-1,endurance:1}},
+   {label:"Le lire à voix haute devant ton équipe",eff:{lien:3,esprit:1}},
+  ]},
+ {id:'e30',tier:2,text:"On te confie un match décisif dont l'issue pourrait changer durablement ta carrière.",
+  choices:[
+   {label:"Prendre tous les risques pour le remporter",tag:"Décisif",eff:{combat:4,fame:5,vigueur:-18},fail:0.22,failEff:{vigueur:-26,fame:-3},failText:"Le match se termine sur une défaite serrée, à un cheveu de la victoire."},
+   {label:"Jouer la prudence et la méthode",eff:{technique:4,esprit:2,vigueur:-10}},
+   {label:"Impliquer tout ton entourage dans la préparation",eff:{lien:4,esprit:2,vigueur:-8}},
+  ]},
+ {id:'e4b',tier:1,brigade:true,text:"Deux autres clubs te sollicitent en même temps pour rejoindre leurs rangs.",
+  choices:[
+   {label:"Rejoindre Ubers 🟠",eff:{combat:3,vigueur:-2},setBrigade:'elite'},
+   {label:"Rejoindre FC Barcha 🔴",eff:{technique:2,lien:1,vigueur:-2},setBrigade:'formation'},
+   {label:"Décliner les deux offres pour l'instant",eff:{esprit:1}},
+  ]},
+ {id:'e31',tier:0,text:"Près du terrain d'entraînement, tu croises un ancien crack du foot de rue, blessé après une mauvaise chute.",
+  choices:[
+   {label:"Le secourir et rester jusqu'à ce qu'il soit hors de danger",tag:"Bienveillant",eff:{lien:3,esprit:1,vigueur:-5},
+    item:{icon:'👟',name:'Crampons Légendaires',desc:"Reconnaissant, il t'offre une paire de crampons qu'il gardait depuis ses plus belles années, d'une qualité rare."}},
+   {label:"Le secourir rapidement puis reprendre ta route",eff:{esprit:1,vigueur:-2}},
+   {label:"Continuer ton chemin, ton entraînement ne peut attendre",eff:{esprit:-1}},
+  ]},
+ {id:'e32',tier:1,text:"Un ancien joueur professionnel à la retraite te recueille après une séance épuisante et t'observe t'entraîner en silence.",
+  choices:[
+   {label:"Lui demander humblement de te corriger",tag:"Apprentissage",eff:{technique:3,esprit:1,vigueur:-3},
+    item:{icon:'📘',name:'Carnet Tactique de l\'Ancienne École',desc:"Un carnet annoté de sa main, contenant des principes que plus personne n'enseigne aujourd'hui."}},
+   {label:"Le remercier pour l'hospitalité sans rien demander de plus",eff:{lien:2,esprit:1}},
+   {label:"Repartir dès que tes forces reviennent",eff:{endurance:1}},
+  ]},
+ {id:'e33',tier:2,text:"En rangeant les archives du centre d'entraînement, tu tombes sur un vieux coffre scellé, oublié depuis des années.",
+  choices:[
+   {label:"Forcer la serrure malgré le règlement",tag:"Très risqué",eff:{esprit:2,vigueur:-10},fail:0.3,failEff:{vigueur:-22},failText:"Le coffre était piégé par une alarme. Tu t'en sors, mais chèrement.",
+    item:{icon:'🏅',name:'Médaille Oubliée',desc:"Une médaille d'un ancien tournoi, réputée porter chance à quiconque la garde sur soi."}},
+   {label:"Demander l'autorisation avant d'agir prudemment",eff:{esprit:3,technique:1,vigueur:-4},
+    item:{icon:'🏅',name:'Médaille Oubliée',desc:"Une médaille d'un ancien tournoi, réputée porter chance à quiconque la garde sur soi."}},
+   {label:"Laisser le coffre, certains secrets doivent le rester",eff:{esprit:1}},
+  ]},
+ {id:'e35',tier:0,text:"Un enfant perdu et en larmes te trouve près du centre. Tu le raccompagnes jusqu'à ses parents, inquiets.",
+  choices:[
+   {label:"Refuser toute récompense et repartir",eff:{lien:3,esprit:1}},
+   {label:"Accepter le petit présent qu'ils insistent pour t'offrir",tag:"Souvenir",eff:{lien:2},
+    item:{icon:'🧿',name:"Porte-bonheur de l'enfant",desc:"Un modeste bracelet tressé à la main, sans grande valeur, mais chargé d'une reconnaissance sincère."}},
+   {label:"Rester un moment partager leur repas avant de repartir",eff:{lien:4,vigueur:3}},
+  ]},
+ {id:'e36',tier:2,text:"Un ancien Numéro 9, aujourd'hui retiré, te propose de personnaliser tes crampons avec un cuir qu'il garde depuis des années.",
+  choices:[
+   {label:"Accepter, quitte à risquer d'abîmer l'équipement dans le processus",tag:"Tout ou rien",eff:{technique:2,vigueur:-8},fail:0.2,failEff:{esprit:-3},failText:"Le cuir se fissure durant l'ajustement. Une occasion perdue, mais une leçon retenue.",
+    item:{icon:'👟',name:'Crampons Sur Mesure',desc:"Ajustés dans un cuir rarissime, ils épousent parfaitement ta foulée."}},
+   {label:"Décliner poliment, ton équipement actuel te suffit",eff:{esprit:1,lien:1}},
+  ]},
+];
+
+/* ============================= STATE ============================= */
+let state = null;
+let settings = {sound:true};
+let screen = 'splash';
+let tmp = {}; // scratch for creation flow
+
+const DEFAULT_STATS = ()=>({combat:8,endurance:8,technique:8,esprit:8,lien:8,vigueur:100,fame:0});
+
+function newCharacter(data){
+  return {
+    id: 'c'+Date.now(),
+    name: data.name, gender: data.gender, family: data.family, position: data.position,
+    power: data.power, // style de jeu
+    brigade: null, romanceName: null, romanceBond: 0, mentorBond: 0,
+    tsuguko: false, secretClue: 0, inSecretBrigade:false,
+    rank: 0, day: 1, year: 1, turn: 0,
+    stats: DEFAULT_STATS(),
+    log: [], dons: [], usedEvents: [], items: [], flags: {}, pending: [], honor: 0, heat: 0, injury: null,
+    ended: false, endReason: null,
+  };
+}
+
+/* ============================= SOUND ============================= */
+let actx;
+function ac(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+function tone(freq,dur,type,gain,delay){
+  if(!settings.sound) return;
+  try{
+    const c = ac(); const o = c.createOscillator(); const g = c.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.value=0;
+    o.connect(g); g.connect(c.destination);
+    const t0 = c.currentTime+(delay||0);
+    g.gain.setValueAtTime(0,t0);
+    g.gain.linearRampToValueAtTime(gain||0.06,t0+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.start(t0); o.stop(t0+dur+0.02);
+  }catch(e){}
+}
+function sndClick(){ tone(320,0.08,'square',0.04); }
+function sndReveal(){ [440,520,600,700].forEach((f,i)=>tone(f,0.15,'triangle',0.05,i*0.06)); }
+function sndSuccess(){ [523,659,784,1046].forEach((f,i)=>tone(f,0.22,'sine',0.06,i*0.09)); }
+function sndFail(){ [300,260,210].forEach((f,i)=>tone(f,0.25,'sawtooth',0.05,i*0.09)); }
+function sndLegendary(){ [523,659,784,988,1318,1568].forEach((f,i)=>tone(f,0.35,'sine',0.07,i*0.09)); }
+
+/* ============================= STORAGE ============================= */
+async function saveState(){
+  try{ await window.storage.set('bluelock-active-character', JSON.stringify(state), false); }catch(e){}
+}
+async function saveSettings(){
+  try{ await window.storage.set('bluelock-settings', JSON.stringify(settings), false); }catch(e){}
+}
+async function archiveVoie(){
+  try{
+    let arr = [];
+    try{ const r = await window.storage.get('bluelock-archive-voies', false); arr = r? JSON.parse(r.value):[]; }catch(e){ arr=[]; }
+    arr.unshift({name:state.name,rank:state.rank,fame:Math.round(state.stats.fame),year:state.year,endReason:state.endReason,power:state.power,brigade:state.brigade});
+    await window.storage.set('bluelock-archive-voies', JSON.stringify(arr.slice(0,30)), false);
+  }catch(e){}
+}
+async function loadAll(){
+
+  try{
+    const RV='reset-2026-11-29';
+    const rv = await window.storage.get('bluelock-reset-v', false);
+    if(!rv || rv.value!==RV){
+      for(const k of ['bluelock-active-character','bluelock-badges','bluelock-archive-voies','bluelock-last-build']){ try{ await window.storage.delete(k, false); }catch(e){} }
+      await window.storage.set('bluelock-reset-v', RV, false);
+    }
+  }catch(e){}
+  try{ const r = await window.storage.get('bluelock-settings', false); if(r) settings = JSON.parse(r.value); }catch(e){}
+  await loadBadges();
+  try{
+    const r = await window.storage.get('bluelock-active-character', false);
+    if(r){
+      state = JSON.parse(r.value);
+      if(!state.dons) state.dons = [];
+      if(!state.family) state.family = 'ordinaire';
+      if(!state.position) state.position = 'attaquant';
+      if(!state.usedEvents) state.usedEvents = [];
+      if(!state.items) state.items = [];
+      if(!state.flags) state.flags = {}; if(!state.pending) state.pending = []; if(state.honor===undefined) state.honor = 0; if(state.heat===undefined) state.heat = 0; if(state.injury===undefined) state.injury = null;
+      screen = state.ended ? 'splash' : 'home';
+    }
+  }catch(e){ state=null; }
+  render();
+}
+
+/* ============================= HELPERS ============================= */
+function weightedPick(list){
+  const total = list.reduce((s,x)=>s+x.w,0);
+  let r = Math.random()*total;
+  for(const x of list){ if(r<x.w) return x; r-=x.w; }
+  return list[0];
+}
+function rankName(){ return RANKS[state.rank]; }
+function rankMax(){ return RANKS.length-1; }
+function powerObj(){ return STYLE_ICON[state.power]; }
+function avatarIcon(){ return state.gender==='F' ? '👩' : '🧑'; }
+function powerScore(){
+  const s = state.stats;
+  return Math.round((s.combat+s.endurance+s.technique+s.esprit+s.lien)*3.4 + state.stats.fame*1.2);
+}
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function applyEff(eff, useFamilyMult){
+  if(!eff) return;
+  const s = state.stats;
+  const mult = (useFamilyMult && state.family && FAM_ICON[state.family]) ? (FAM_ICON[state.family].mult||{}) : {};
+  ['combat','endurance','technique','esprit','lien'].forEach(k=>{
+    if(eff[k]!==undefined){
+      let v = eff[k];
+      if(mult[k] && v>0) v = v*mult[k];
+      s[k] = clamp(s[k]+v,0,150);
+    }
+  });
+  if(eff.vigueur!==undefined) s.vigueur = clamp(s.vigueur+eff.vigueur,0,100);
+  if(eff.fame!==undefined){
+    let v = eff.fame;
+    if(mult.fame && v>0) v = v*mult.fame;
+    s.fame = clamp(s.fame+v,0,999);
+  }
+}
+const STAT_LABELS = {combat:'le Combat',endurance:"l'Endurance",technique:'la Technique',esprit:"l'Esprit",lien:'les liens',fame:'la Renommée',vigueur:'la vigueur'};
+function capFirst(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function effSummary(eff){
+  if(!eff) return '';
+  const pos=[], neg=[];
+  Object.keys(STAT_LABELS).forEach(k=>{
+    if(eff[k]===undefined) return;
+    if(eff[k]>0) pos.push(STAT_LABELS[k]);
+    else if(eff[k]<0) neg.push(STAT_LABELS[k]);
+  });
+  const parts = [];
+  if(pos.length) parts.push(capFirst(pos.join(' et ')) + ' progresse' + (pos.length>1?'nt':''));
+  if(neg.length) parts.push(capFirst(neg.join(' et ')) + ' diminue' + (neg.length>1?'nt':''));
+  if(parts.length===0) return '';
+  return parts.join(', tandis que ') + '.';
+}
+function rankThreshold(rank){ return rank===0 ? 10 : 22 + rank*16; }
+function statAvg(){ const s=state.stats; return (s.combat+s.endurance+s.technique+s.esprit+s.lien)/5; }
+
+/* ============================= CONSÉQUENCES ============================= */
+const cap = s=>s.charAt(0).toUpperCase()+s.slice(1);
+const LEX = {};
+const AMBUSH_ID = 'bl_f_ambush';
+const AUTO_HONOR = {'Bienveillant':2,'Loyauté':2,'Sacrifice':3,'Franc':1,'Étrange compassion':1,"Fragment d'humanité":2,'Apprentissage':1,'Souvenir':1,'Impitoyable':-2,'Calcul':-1,'Intimidant':-2,'Instinct':-1,'Impressionner':-1};
+const AUTO_HEAT = {'Risqué':1,'Très risqué':1,'Audacieux':1,'Intimidant':1,'Impitoyable':1,'Impressionner':1,'Décisif':1};
+const AUTO_FLAG = {'Bienveillant':'kind','Loyauté':'loyal','Sacrifice':'selfless','Impitoyable':'ruthless','Intimidant':'ruthless','Calcul':'schemer'};
+
+function repLabel(){
+  const h = state.honor||0;
+  return h>=8 ? '🌟 Réputation exemplaire' : h>=4 ? '🤝 Réputation honorable' : h<=-8 ? '🩸 Réputation sanglante' : h<=-4 ? '⚠️ Réputation redoutée' : '🌫️ Réputation discrète';
+}
+function consequenceBanner(){
+  const parts = [];
+  if(state.injury) parts.push(`<p class="small" style="color:var(--danger);margin:0 0 6px;">🩹 Blessé — encore ${state.injury.left} chapitre${state.injury.left>1?'s':''} de convalescence. Les choix risqués sont plus dangereux.</p>`);
+  if((state.heat||0)>=3) parts.push(`<p class="small" style="color:var(--gold);margin:0 0 6px;">👁️ Tu as trop attiré l'attention : une embuscade n'est plus très loin.</p>`);
+  if(state.pending && state.pending.length) parts.push(`<p class="small" style="margin:0 0 6px;">⏳ Tes décisions passées ne sont pas oubliées : des suites se préparent.</p>`);
+  parts.push(`<p class="small" style="margin:0 0 8px;">${repLabel()}</p>`);
+  return parts.join('');
+}
+function applyConsequences(ev, choice, failed){
+  if(!state.flags) state.flags = {};
+  if(!state.pending) state.pending = [];
+  if(state.honor===undefined) state.honor = 0;
+  if(state.heat===undefined) state.heat = 0;
+  const msgs = [];
+  const eff = choice.eff || {};
+  let dh = choice.honor;
+  if(dh===undefined){
+    dh = AUTO_HONOR[choice.tag];
+    if(dh===undefined) dh = (eff.lien||0)>=3 ? 1 : ((eff.lien||0)<0 ? -1 : 0);
+  }
+  if(dh){ state.honor = clamp(state.honor+dh,-20,20); msgs.push(dh>0 ? 'Ta réputation gagne en droiture.' : "Ta réputation s'assombrit."); }
+  let dht = choice.heat;
+  if(dht===undefined){ dht = AUTO_HEAT[choice.tag]||0; if((eff.fame||0)>=3) dht += 1; }
+  if(dht>0) state.heat += dht;
+  else if(dht<0) state.heat = Math.max(0,state.heat+dht);
+  else if(state.turn%2===0 && state.heat>0) state.heat--;
+  const af = AUTO_FLAG[choice.tag]; if(af) state.flags[af] = state.turn;
+  [].concat(choice.flag||[]).forEach(f=>{ state.flags[f] = state.turn; });
+  [].concat(choice.unflag||[]).forEach(f=>{ delete state.flags[f]; });
+  if(choice.mentor) state.mentorBond = clamp(state.mentorBond+choice.mentor,0,100);
+  if(choice.romance && state.romanceName) state.romanceBond = clamp(state.romanceBond+choice.romance,0,100);
+  if(choice.follow){ state.pending.push({id:choice.follow.id, due: state.turn+(choice.follow.in||3)}); msgs.push('Ce choix aura des suites...'); }
+  if(failed || choice.injury){
+    state.injury = {left: Math.max(3, state.injury ? state.injury.left : 0)};
+    msgs.push('🩹 Tu es blessé : quelques chapitres de convalescence, et un risque accru.');
+  } else if(state.injury){
+    state.injury.left--;
+    applyEff({vigueur:-3});
+    if(state.injury.left<=0){ state.injury = null; msgs.push('Tu es enfin rétabli.'); }
+  }
+  if(state.honor>=5) applyEff({lien:1}); else if(state.honor<=-5) applyEff({combat:1,lien:-1});
+  return msgs.length ? ' '+msgs.join(' ') : '';
+}
+function flagOK(e){
+  const f = state.flags||{};
+  if(e.requires && !([].concat(e.requires)).every(x=>f[x]!==undefined)) return false;
+  if(e.forbids && ([].concat(e.forbids)).some(x=>f[x]!==undefined)) return false;
+  return true;
+}
+
+Object.assign(AUTO_HONOR,{'Tenace':1,'Endurcissement':-1,'Tout ou rien':0,'Démonstration':0,'Prudent':0});
+Object.assign(AUTO_HEAT,{'Tout ou rien':1,'Démonstration':1});
+function buildPack(L){
+  return [
+ {id:'bl_c_scout',tier:0,text:`Un recruteur d'un club étranger assiste à votre séance. Il t'observe depuis les gradins, carnet en main, puis te fait signe de venir.`,
+  choices:[
+   {label:`Lui parler franchement de tes ambitions`,tag:'Franc',eff:{esprit:2,fame:2},flag:'scouted',follow:{id:'bl_f_scout_offer',in:4}},
+   {label:`Jouer ton meilleur match pour l'impressionner`,tag:'Risqué',eff:{technique:2,fame:3,vigueur:-8},fail:0.25,failEff:{vigueur:-14},failText:`Tu forces trop et tu te blesses à la cheville.`,flag:'scouted',follow:{id:'bl_f_scout_offer',in:4}},
+   {label:`L'ignorer : seul le Blue Lock compte`,eff:{esprit:2,endurance:1},honor:1},
+  ]},
+ {id:'bl_f_scout_offer',onlyFollow:true,text:`Le recruteur revient avec une offre concrète : quitter le Blue Lock pour un grand club européen, tout de suite.`,
+  choices:[
+   {label:`Refuser : tu iras au bout du programme`,eff:{esprit:3,combat:1,lien:2},honor:1,flag:'blue_loyal'},
+   {label:`Demander un essai pendant ta période libre`,eff:{technique:3,fame:3,vigueur:-8},fail:0.3,failEff:{vigueur:-12,lien:-3},failText:`Ton absence est mal perçue par le staff.`},
+   {label:`Négocier ta présence future avec le club`,tag:'Calcul',eff:{fame:4,esprit:2,lien:-2},honor:-1,flag:'schemer'},
+  ]},
+ {id:'bl_f_rival_return',onlyFollow:true,text:`Le rival avec qui tu t'es mesuré revient avec un nouveau style de jeu. Il veut un match retour, officiel, devant tout le centre.`,
+  choices:[
+   {label:`Accepter le défi sans réserve`,tag:'Risqué',eff:{combat:3,technique:2,fame:3,vigueur:-10},fail:0.25,failEff:{vigueur:-16,fame:-2},failText:`Il a progressé plus vite que toi. La défaite est publique.`},
+   {label:`Lui proposer de s'entraîner ensemble`,eff:{technique:3,lien:3,vigueur:-5},flag:'rival_friend'},
+   {label:`Décliner et te concentrer sur ton propre jeu`,eff:{esprit:2,endurance:1}},
+  ]},
+ {id:'bl_f_rival_grudge',onlyFollow:true,text:`Celui que tu as snobé ne l'a pas oublié : il te tacle volontairement à l'entraînement et sourit.`,
+  choices:[
+   {label:`Garder ton sang-froid`,eff:{esprit:3,fame:1}},
+   {label:`Répondre par un tacle équivalent`,tag:'Audacieux',eff:{combat:3,fame:2,lien:-1},fail:0.2,failEff:{vigueur:-10},failText:`Le coach siffle une faute et tu es sanctionné.`},
+   {label:`En parler au coach`,eff:{esprit:1,lien:-1}},
+  ]},
+ {id:'bl_f_romance_test',onlyFollow:true,text:`Votre relation est mise à l'épreuve : les entraînements s'enchaînent, la distance se creuse et les rumeurs circulent.`,
+  choices:[
+   {label:`En parler franchement, face à face`,eff:{lien:4,esprit:1},romance:10},
+   {label:`Assumer votre relation devant l'équipe`,tag:'Audacieux',eff:{lien:2,fame:1},romance:6},
+   {label:`Prendre de la distance pour te concentrer`,eff:{esprit:2,lien:-2},romance:-10},
+  ]},
+ {id:'bl_f_romance_vow',onlyFollow:true,text:`Tu avais évoqué un avenir à deux. Une opportunité de le concrétiser se présente, mais elle te coûterait du temps d'entraînement.`,
+  choices:[
+   {label:`Choisir ta partenaire, quitte à ralentir`,eff:{lien:6,vigueur:6},romance:15,honor:1,flag:'vow_kept'},
+   {label:`Lui demander de t'attendre encore`,eff:{combat:2,esprit:1},romance:-8},
+   {label:`Promettre sans rien changer`,eff:{fame:2},romance:-4,honor:-1},
+  ]},
+ {id:'bl_f_coach_pride',onlyFollow:true,text:`Ton coach t'a observé en silence. Il t'avoue qu'il veut te confier un plan d'entraînement spécial, mais très exigeant.`,
+  choices:[
+   {label:`Accepter son plan sans discuter`,eff:{technique:4,combat:1,vigueur:-10},mentor:12},
+   {label:`Négocier la charge selon ton état`,eff:{esprit:3,lien:1},mentor:5},
+   {label:`Refuser : tu veux ton propre chemin`,eff:{endurance:2},mentor:-8,flag:'lone_wolf'},
+  ]},
+ {id:'bl_f_cheater_return',onlyFollow:true,text:`Le tricheur que tu as vu à la cafétéria revient. Son classement a bondi, et il sait que tu connais son secret.`,
+  choices:[
+   {label:`Le dénoncer au staff, preuves à l'appui`,tag:'Franc',eff:{fame:3,esprit:2,lien:-2},honor:2},
+   {label:`Passer un marché avec lui`,tag:'Calcul',eff:{esprit:3,fame:2},honor:-2,heat:1,flag:'schemer'},
+   {label:`Le battre sur le terrain, loyalement`,eff:{combat:3,technique:2,vigueur:-8},fail:0.25,failEff:{vigueur:-14,fame:-2},failText:`Il joue sale et tu paies le prix fort.`},
+  ]},
+ {id:'bl_f_traitor_return',onlyFollow:true,text:`Le coéquipier qui vendait vos tactiques réapparaît, humilié. Il te cherche avant ton prochain match.`,
+  choices:[
+   {label:`Le défier au grand jour`,tag:'Risqué',eff:{combat:4,fame:3,vigueur:-10},fail:0.3,failEff:{vigueur:-18,lien:-3},failText:`Il était mieux préparé que prévu.`},
+   {label:`Lui offrir une chance de se racheter`,eff:{lien:3,esprit:2},honor:2,flag:'traitor_redeemed'},
+   {label:`L'ignorer et jouer ton match`,eff:{esprit:2,technique:1}},
+  ]},
+ {id:'bl_f_comrade_echo',onlyFollow:true,text:`Des semaines après la blessure de ton coéquipier, sa famille te fait chercher. Ils veulent savoir ce qu'il a vécu ici.`,
+  choices:[
+   {label:`Aller à leur rencontre avec sincérité`,eff:{lien:4,esprit:2},honor:2},
+   {label:`Leur écrire quelques lignes`,eff:{esprit:1}},
+   {label:`L'éviter : la douleur est trop fraîche`,eff:{esprit:-1,endurance:1}},
+  ]},
+ {id:'bl_f_child_help',onlyFollow:true,text:`L'enfant que tu as croisé t'a reconnu dans la foule du centre-ville. Il te présente son équipe de quartier qui a besoin d'un coup de main.`,
+  choices:[
+   {label:`Leur donner une leçon de football`,eff:{technique:2,lien:4,vigueur:-6},honor:1},
+   {label:`Jouer un petit match avec eux`,eff:{endurance:2,lien:3,fame:1}},
+   {label:`Te contenter de les saluer`,eff:{esprit:1}},
+  ]},
+ {id:'bl_f_street_legend',onlyFollow:true,text:`Le crack du foot de rue que tu as secouru s'est remis. Il t'invite à un match de rue improvisé où se mêlent des légendes locales.`,
+  choices:[
+   {label:`Relever le défi`,tag:'Risqué',eff:{technique:4,fame:3,vigueur:-10},fail:0.25,failEff:{vigueur:-14},failText:`Le niveau est terrifiant, tu repars bosselé.`},
+   {label:`Lui demander de t'enseigner une feinte`,eff:{technique:4,esprit:2,vigueur:-5}},
+   {label:`Décliner poliment`,eff:{esprit:1}},
+  ]},
+ {id:'bl_f_old_pro',onlyFollow:true,text:`Le vieux pro qui t'a recueilli t'envoie un message : il a une dernière leçon à te transmettre, mais il exige quelque chose en retour.`,
+  choices:[
+   {label:`Accepter son marché`,eff:{technique:4,esprit:2,vigueur:-8},flag:'old_pact',item:{icon:'📘',name:'Carnet du Vieux Pro',desc:`Un carnet jauni où un ancien professionnel a consigné vingt ans de secrets de jeu.`}},
+   {label:`Négocier ses conditions`,eff:{esprit:3,technique:1}},
+   {label:`Décliner poliment`,eff:{esprit:1,lien:-1}},
+  ]},
+ {id:'bl_f_ambush',onlyFollow:true,text:`Tu as trop fait parler de toi. Un groupe de candidats jaloux t'a tendu un piège dans les vestiaires, après l'entraînement.`,
+  choices:[
+   {label:`Leur tenir tête, seul`,tag:'Risqué',eff:{combat:4,fame:3,vigueur:-14},fail:0.3,failEff:{vigueur:-22},failText:`Ils étaient trop nombreux.`},
+   {label:`Appeler des coéquipiers à la rescousse`,eff:{lien:3,esprit:2,vigueur:-6},heat:-2},
+   {label:`Désamorcer par la discussion`,eff:{esprit:4,lien:1},fail:0.25,failEff:{vigueur:-12,fame:-2},failText:`Ils ne t'écoutent pas.`},
+  ]},
+
+ /* gated */
+ {id:'bl_i_team_support',tier:[1,2],requires:'team_player',text:`Après un match difficile, tes coéquipiers se souviennent que tu as toujours joué collectif et viennent te proposer leur aide.`,
+  choices:[
+   {label:`Accepter leur aide sans hésiter`,eff:{vigueur:15,lien:3}},
+   {label:`Les entraîner sur un projet collectif`,eff:{technique:3,lien:4,vigueur:-4}},
+   {label:`Refuser par orgueil`,eff:{combat:1,lien:-3}},
+  ]},
+ {id:'bl_i_lone_price',tier:[1,2],requires:'lone_wolf',text:`Un moment de doute arrive : personne ne vient t'aider, tu as trop souvent joué en solo.`,
+  choices:[
+   {label:`Serrer les dents et encaisser`,eff:{endurance:4,vigueur:-12}},
+   {label:`Demander enfin de l'aide`,eff:{lien:3,esprit:2,vigueur:-4}},
+   {label:`Changer d'attitude`,eff:{esprit:3,lien:2},unflag:'lone_wolf',flag:'team_player'},
+  ]},
+ {id:'bl_i_kind_reward',tier:[1,2],requires:'kind',text:`Quelqu'un à qui tu as rendu service autrefois te rend la pareille au moment où tu t'y attendais le moins.`,
+  choices:[
+   {label:`Accepter avec reconnaissance`,eff:{vigueur:12,lien:3,fame:2}},
+   {label:`Lui demander un conseil précieux`,eff:{esprit:4,technique:1}},
+   {label:`Refuser : tu n'attendais rien`,eff:{lien:2,esprit:2},honor:1},
+  ]},
+ {id:'bl_i_ruthless',tier:[1,2],requires:'ruthless',text:`Ton jeu agressif te colle à la peau : on te surnomme « le boucher » dans les couloirs.`,
+  choices:[
+   {label:`Assumer ton image`,eff:{combat:2,fame:2,lien:-3},heat:1},
+   {label:`Chercher à réparer ton image`,eff:{lien:3,esprit:2,vigueur:-6},honor:3,unflag:'ruthless'},
+   {label:`Intimider ceux qui parlent`,tag:'Impitoyable',eff:{combat:2,fame:-3},heat:2},
+  ]},
+ {id:'bl_i_schemer',tier:[1,2],requires:'schemer',text:`Une de tes combines est mise au jour. Le staff te convoque.`,
+  choices:[
+   {label:`Mentir avec aplomb`,eff:{esprit:2},fail:0.5,failEff:{fame:-5,lien:-4},failText:`Le mensonge s'effondre. Plus personne ne te fait confiance.`},
+   {label:`Avouer et assumer`,tag:'Franc',eff:{esprit:3,fame:-2},honor:2,unflag:'schemer'},
+   {label:`Accuser un autre candidat`,eff:{esprit:2,lien:-4},heat:1},
+  ]},
+ {id:'bl_i_loyal_call',tier:[1,2],requires:'loyal',text:`Un coéquipier pour qui tu t'es engagé te demande de l'aide à son tour, au pire moment.`,
+  choices:[
+   {label:`Tout lâcher pour l'aider`,tag:'Loyauté',eff:{lien:5,vigueur:-10}},
+   {label:`L'aider à distance`,eff:{lien:2,esprit:2}},
+   {label:`Refuser cette fois`,eff:{lien:-3,combat:1}},
+  ]},
+ {id:'bl_i_selfless',tier:[1,2],requires:'selfless',text:`Ton sacrifice a fait le tour du centre. Des inconnus viennent te saluer.`,
+  choices:[
+   {label:`Accueillir l'hommage avec humilité`,eff:{fame:3,lien:3}},
+   {label:`En profiter pour obtenir une faveur`,eff:{fame:4,esprit:1},honor:-1},
+   {label:`Fuir les honneurs et reprendre l'entraînement`,eff:{technique:2,esprit:2}},
+  ]},
+
+ /* incidents par poste */
+ {id:'bl_p_att1',inc:true,pos:'attaquant',tier:[0,1,2],text:`Dans la surface, une balle perdue arrive entre deux défenseurs. Tu as une demi-seconde pour décider.`,
+  choices:[
+   {label:`Tirer de volée, immédiatement`,tag:'Risqué',eff:{combat:3,fame:2,vigueur:-6},fail:0.3,failEff:{vigueur:-12,fame:-1},failText:`Le tir passe très loin, et tu te blesses en forçant.`},
+   {label:`Contrôler et chercher l'angle`,eff:{technique:3,esprit:1,vigueur:-4}},
+   {label:`Passer à un coéquipier mieux placé`,eff:{lien:3,esprit:2}},
+  ]},
+ {id:'bl_p_att2',inc:true,pos:'attaquant',tier:[1,2],text:`Le coach te demande de jouer en pivot : moins de buts, plus de sacrifices pour l'équipe.`,
+  choices:[
+   {label:`Accepter le rôle pour l'équipe`,eff:{lien:4,esprit:2,vigueur:-6},flag:'team_player'},
+   {label:`Exiger de garder ta liberté de tir`,eff:{combat:2,fame:2,lien:-3},flag:'lone_wolf'},
+   {label:`Alterner selon les matchs`,eff:{technique:2,esprit:2}},
+  ]},
+ {id:'bl_p_ail1',inc:true,pos:'ailier',tier:[0,1,2],text:`Sur le côté, un défenseur te colle depuis le début du match, plus rapide qu'attendu.`,
+  choices:[
+   {label:`Tenter un dribble risqué`,tag:'Audacieux',eff:{technique:3,fame:2,vigueur:-6},fail:0.3,failEff:{vigueur:-12},failText:`Il te coupe net et tu retombes mal.`},
+   {label:`Rentrer dans l'axe pour le surprendre`,eff:{esprit:3,combat:1}},
+   {label:`Jouer en une touche, rapide`,eff:{endurance:3,lien:2}},
+  ]},
+ {id:'bl_p_ail2',inc:true,pos:'ailier',tier:[1,2],text:`On t'accuse de ne jamais revenir défendre. Une réunion d'équipe est organisée.`,
+  choices:[
+   {label:`Promettre de travailler sur tes replis`,eff:{endurance:3,lien:2,vigueur:-6},flag:'team_player'},
+   {label:`Défendre ton style offensif`,tag:'Franc',eff:{combat:2,fame:1,lien:-2}},
+   {label:`Proposer un système avec un relayeur`,eff:{esprit:3,technique:1}},
+  ]},
+ {id:'bl_p_mo1',inc:true,pos:'milieu_off',tier:[0,1,2],text:`Dans les derniers instants, deux options s'offrent à toi : une passe millimétrée risquée ou une relance sûre.`,
+  choices:[
+   {label:`La passe décisive, au millimètre`,tag:'Risqué',eff:{technique:4,fame:2,vigueur:-6},fail:0.3,failEff:{vigueur:-10,fame:-2},failText:`La passe est interceptée et le contre-attaque marque.`},
+   {label:`La relance sûre`,eff:{esprit:2,lien:2}},
+   {label:`Garder le ballon et attendre`,eff:{technique:2,endurance:1,vigueur:-3}},
+  ]},
+ {id:'bl_p_mo2',inc:true,pos:'milieu_off',tier:[1,2],text:`Un attaquant se plaint de tes passes. Il dit que tu joues pour les statistiques.`,
+  choices:[
+   {label:`Discuter calmement avec lui`,eff:{lien:3,esprit:2},flag:'team_player'},
+   {label:`Lui répondre sèchement`,eff:{combat:1,lien:-3}},
+   {label:`Changer tes passes pour lui plaire`,eff:{technique:2,lien:2,esprit:-1}},
+  ]},
+ {id:'bl_p_md1',inc:true,pos:'milieu_def',tier:[0,1,2],text:`L'adversaire monte en pression. Il te faut casser le rythme, quitte à prendre un carton.`,
+  choices:[
+   {label:`Tacler dur pour stopper l'action`,tag:'Risqué',eff:{combat:3,esprit:1,vigueur:-6},fail:0.3,failEff:{vigueur:-10,fame:-2},failText:`Le carton rouge te prive d'un match.`},
+   {label:`Intercepter proprement`,eff:{technique:2,esprit:3,vigueur:-4}},
+   {label:`Faire faute tactique intelligente`,tag:'Calcul',eff:{esprit:3,combat:1}},
+  ]},
+ {id:'bl_p_md2',inc:true,pos:'milieu_def',tier:[1,2],text:`Le coach te demande d'organiser la défense devant toute l'équipe, alors que tu es encore peu écouté.`,
+  choices:[
+   {label:`Prendre la parole avec assurance`,tag:'Franc',eff:{esprit:3,lien:2,fame:1}},
+   {label:`Laisser un vétéran parler à ta place`,eff:{lien:3,esprit:1}},
+   {label:`Guider par l'exemple, en silence`,eff:{endurance:3,esprit:2}},
+  ]},
+ {id:'bl_p_def1',inc:true,pos:'defenseur',tier:[0,1,2],text:`Un attaquant star se présente seul face à toi. Il a la réputation d'écraser les défenseurs.`,
+  choices:[
+   {label:`Le charger de plein fouet`,tag:'Risqué',eff:{combat:4,fame:2,vigueur:-8},fail:0.3,failEff:{vigueur:-14},failText:`Il te dribble et tu te tords la cheville.`},
+   {label:`Le retarder et attendre l'aide`,eff:{esprit:3,lien:2}},
+   {label:`Lire ses appuis et anticiper`,eff:{technique:2,esprit:3,vigueur:-4}},
+  ]},
+ {id:'bl_p_def2',inc:true,pos:'defenseur',tier:[1,2],text:`Un jeune défenseur te demande de lui apprendre à tenir sa ligne face aux meilleurs.`,
+  choices:[
+   {label:`L'entraîner sérieusement`,tag:'Apprentissage',eff:{lien:3,esprit:2,vigueur:-5},flag:'has_apprentice'},
+   {label:`Lui donner un conseil rapide`,eff:{lien:1,esprit:1}},
+   {label:`Le renvoyer : tu n'as pas le temps`,eff:{combat:1,lien:-2}},
+  ]},
+ {id:'bl_p_gk1',inc:true,pos:'gardien',tier:[0,1,2],text:`Penalty décisif. L'attaquant adverse a des habitudes, mais change parfois de côté.`,
+  choices:[
+   {label:`Plonger à son côté préféré`,tag:'Risqué',eff:{esprit:2,fame:3,vigueur:-6},fail:0.4,failEff:{fame:-2,vigueur:-6},failText:`Mauvais côté. Le but est encaissé.`},
+   {label:`Attendre le dernier moment`,eff:{technique:3,esprit:2}},
+   {label:`Tenter de le déstabiliser par le regard`,tag:'Calcul',eff:{esprit:3,combat:1}},
+  ]},
+ {id:'bl_p_gk2',inc:true,pos:'gardien',tier:[1,2],text:`Ta défense te laisse sans cesse seul. Un jeune défenseur propose un nouveau système de communication.`,
+  choices:[
+   {label:`Adopter son système`,eff:{lien:3,technique:2},flag:'team_player'},
+   {label:`Imposer le tien`,eff:{esprit:3,lien:-1}},
+   {label:`Tester les deux pendant un entraînement`,eff:{esprit:2,technique:2,vigueur:-5}},
+  ]},
+  ];
+}
+
+function buildConseq(L){
+  const f = (id,n)=>({follow:{id:id,in:n}});
+  const C = {
+   e1:[{flag:'maverick'},{flag:'scout_mind'},{flag:'scouted',follow:{id:'bl_f_scout_offer',in:4}}],
+   e2:[{mentor:6},{mentor:4},{mentor:-3,flag:'maverick'}],
+   e3:[{flag:'team_player'},{},{flag:'lone_wolf'}],
+   e5:[{flag:'rival_duel',follow:{id:'bl_f_rival_return',in:4}},{flag:'team_player'},{}],
+   e6:[f('bl_f_romance_test',3),{},f('bl_f_romance_test',3)],
+   e7:[{mentor:10,follow:{id:'bl_f_coach_pride',in:3}},{mentor:5},{mentor:3}],
+   e8:[{flag:'rival_duel',follow:{id:'bl_f_rival_return',in:4}},{flag:'rival_scorn',follow:{id:'bl_f_rival_grudge',in:3}},{flag:'rival_scorn',heat:1,follow:{id:'bl_f_rival_grudge',in:3}}],
+   e11:[{},{},f('bl_f_romance_vow',4)],
+   e13:[{flag:'honest',honor:2,follow:{id:'bl_f_cheater_return',in:4}},{follow:{id:'bl_f_cheater_return',in:4}},{},{flag:'schemer',honor:-2,follow:{id:'bl_f_cheater_return',in:4}}],
+   e17:[{flag:'loyal'},{},{}],
+   e21:[{flag:'traitor_known',follow:{id:'bl_f_traitor_return',in:3}},{flag:'traitor_reported',follow:{id:'bl_f_traitor_return',in:3}},{flag:'traitor_understood',follow:{id:'bl_f_traitor_return',in:3}}],
+   e27:[f('bl_f_comrade_echo',3),{flag:'hardened',follow:{id:'bl_f_comrade_echo',in:3}},f('bl_f_comrade_echo',3)],
+   e28:[{flag:'honest',follow:{id:'bl_f_child_help',in:6}},{flag:'comforter',follow:{id:'bl_f_child_help',in:6}},{}],
+   e35:[f('bl_f_child_help',6),{},f('bl_f_child_help',6)],
+   e31:[f('bl_f_street_legend',4),f('bl_f_street_legend',5),{}],
+   e32:[f('bl_f_old_pro',4),{},{}]
+  };
+  return C;
+}
+EVENTS.push(...buildPack(LEX));
+(function(){
+  const C = buildConseq(LEX);
+  EVENTS.forEach(e=>{
+    const c = C[e.id];
+    if(c) e.choices.forEach((ch,i)=>{ if(c[i]) Object.assign(ch,c[i]); });
+  });
+})();
+
+
+/* ============================= EVENT ENGINE ============================= */
+function pickEvent(){
+  if(!state.pending) state.pending = [];
+  const dueI = state.pending.findIndex(x=>x.due<=state.turn);
+  if(dueI>=0){
+    const d = state.pending.splice(dueI,1)[0];
+    const fe = EVENTS.find(e=>e.id===d.id);
+    if(fe){ if(!state.usedEvents) state.usedEvents=[]; return fe; }
+  }
+  if((state.heat||0)>=4){
+    const ab = EVENTS.find(e=>e.id===AMBUSH_ID);
+    if(ab){ state.heat = 2; return ab; }
+  }
+  const tier = state.rank<=3?0 : state.rank<=7?1:2;
+  let basePool = EVENTS.filter(e=>{
+    if(![].concat(e.tier).includes(tier)) return false;
+    if(e.onlyFollow || !flagOK(e)) return false;
+    if(e.pos && e.pos!==state.position) return false;
+    if(e.needRomance && !state.romanceName) return false;
+    if(e.secret && state.inSecretBrigade) return false;
+    if(e.brigade && (state.brigade||state.rank<3)) return false;
+    if(e.romance && state.romanceName) return false;
+    return true;
+  });
+  if(basePool.length===0) basePool = EVENTS.filter(e=>!e.onlyFollow && flagOK(e) && (!e.pos||e.pos===state.position) && (!e.path||e.path==='both'||!state.path||e.path===state.path));
+  if(basePool.length===0) basePool = EVENTS;
+
+  if(!state.usedEvents) state.usedEvents = [];
+  let pool = basePool.filter(e=> !state.usedEvents.includes(e.id));
+  if(pool.length===0){
+    state.usedEvents = state.usedEvents.slice(-3);
+    pool = basePool.filter(e=> !state.usedEvents.includes(e.id));
+    if(pool.length===0) pool = basePool;
+  }
+  const pk = a=>a[Math.floor(Math.random()*a.length)];
+  const gated = pool.filter(e=>e.requires), incs = pool.filter(e=>e.inc);
+  let ev;
+  if(gated.length && Math.random()<0.5) ev = pk(gated);
+  else if(incs.length && Math.random()<0.4) ev = pk(incs);
+  else ev = pk(pool);
+  state.usedEvents.push(ev.id);
+  return ev;
+}
+tmp.currentEvent = null;
+
+function startTurn(){
+  tmp.currentEvent = pickEvent();
+  screen = 'event';
+  render();
+}
+
+function resolveChoice(ev, choice){
+  sndClick();
+  applyEff(choice.eff, true);
+  let failed = false;
+  if(choice.fail && Math.random()<sigFailMod(choice.fail)){
+    failed = true;
+    applyEff(choice.failEff, true);
+    sndFail();
+  } else if(choice.fail){
+    sndSuccess();
+  } else {
+    sndReveal();
+  }
+  const RISKY_TAGS = ['Risqué','Très risqué','Sacrifice','Tout ou rien','Décisif','Instinct'];
+  let deathChance = 0;
+  if(choice.tag && RISKY_TAGS.includes(choice.tag)) deathChance += 0.05;
+  if(failed) deathChance += 0.04;
+  if(state.stats.vigueur<=15) deathChance += 0.15;
+  if(state.stats.vigueur<=0) deathChance += 0.35;
+  if(deathChance>0){ if(state.injury) deathChance += 0.05; deathChance += Math.min(0.1,(state.heat||0)*0.015); }
+  const dies = deathChance>0 && Math.random()<deathChance;
+  let joinMsg = '';
+  if(choice.setBrigade && !state.brigade){ state.brigade = choice.setBrigade; joinMsg += " Tu rejoins "+GROUPS.find(b=>b.id===choice.setBrigade).name+" !"; }
+  if(choice.setRomance && !state.romanceName){
+    state.romanceName = state.gender==='F' ? "Elowen" : "Corwin";
+    joinMsg += " Un lien nouveau commence à naître avec "+state.romanceName+".";
+  }
+  if(ev.needRomance) state.romanceBond = clamp(state.romanceBond+8,0,100);
+  if(ev.mentor) state.mentorBond = clamp(state.mentorBond+10,0,100);
+  if(ev.secret && choice.clue) state.secretClue++;
+  if(ev.secret && state.secretClue>=3 && !state.inSecretBrigade){
+    state.inSecretBrigade = true;
+    state.brigade = 'secrete';
+    joinMsg += " L'équipe Japon U-20 t'accepte enfin dans ses rangs.";
+  }
+
+  state.turn++;
+  state.day += 10 + Math.floor(Math.random()*8);
+  if(state.day>360){ state.day -= 360; state.year++; }
+
+  const conseqMsg = applyConsequences(ev, choice, failed);
+  let consequence = failed
+    ? (choice.failText || "Les choses ne se passent pas comme prévu.")
+    : (choice.resultText || effSummary(choice.eff) || "Les choses suivent leur cours, sans grand bouleversement.");
+  consequence += joinMsg + conseqMsg;
+
+  if(dies){
+    consequence = "Une blessure grave met un terme à ta carrière. Tu ne pourras plus rejouer au haut niveau.";
+    state.log.push({turn:state.turn, text: ev.text, consequence: consequence});
+    handleDeath();
+    return;
+  }
+
+  state.log.push({turn:state.turn, text: ev.text, consequence: consequence});
+
+  let boonMsg = '';
+  const famObj = FAM_ICON[state.family];
+  const boonChance = (famObj && famObj.boonBonus) ? 0.42 : 0.32;
+  if(Math.random()<boonChance){
+    const pool = BOONS.filter(b=> (!b.familyReq || b.familyReq===state.family));
+    const boon = pool[Math.floor(Math.random()*pool.length)];
+    applyEff(boon.eff, true);
+    state.dons.push({icon:boon.icon,name:boon.name,turn:state.turn});
+    boonMsg = "\n\n"+boon.icon+" "+boon.name+" — "+boon.text;
+    sndReveal();
+  }
+
+  let itemMsg = '';
+  if(choice.item && !state.items.some(it=>it.name===choice.item.name)){
+    state.items.push({icon:choice.item.icon, name:choice.item.name, desc:choice.item.desc, turn:state.turn});
+    itemMsg = "\n\n"+choice.item.icon+" Tu obtiens : "+choice.item.name+" — "+choice.item.desc;
+    sndLegendary();
+  }
+
+  tmp.resultMsg = consequence + itemMsg + boonMsg;
+  evaluateBadges();
+  saveState();
+
+  // rank-up check every 4 turns
+  if(state.turn % 4 === 0 && state.rank < rankMax()){
+    tryRankUp();
+  } else {
+    screen = 'result';
+    render();
+  }
+}
+
+function resolveTraining(idx){
+  const t = TRAININGS[idx];
+  sndClick();
+  applyEff(t.eff, true);
+  if(state.injury){
+    if(t.cat==='Récupération'){ state.injury.left -= 2; }
+    else { applyEff({vigueur:-3}); state.injury.left -= 1; }
+    if(state.injury.left<=0) state.injury = null;
+  }
+  sndReveal();
+
+  state.turn++;
+  state.day += 10 + Math.floor(Math.random()*8);
+  if(state.day>360){ state.day -= 360; state.year++; }
+
+  const consequence = effSummary(t.eff) || "Une séance productive, sans grand bouleversement.";
+  state.log.push({turn:state.turn, text: "Séance d'entraînement : "+t.name+".", consequence: consequence});
+
+  let boonMsg = '';
+  const famObj = FAM_ICON[state.family];
+  const boonChance = (famObj && famObj.boonBonus) ? 0.20 : 0.14;
+  if(Math.random()<boonChance){
+    const pool = BOONS.filter(b=> (!b.familyReq || b.familyReq===state.family));
+    const boon = pool[Math.floor(Math.random()*pool.length)];
+    applyEff(boon.eff, true);
+    state.dons.push({icon:boon.icon,name:boon.name,turn:state.turn});
+    boonMsg = "\n\n"+boon.icon+" "+boon.name+" — "+boon.text;
+    sndReveal();
+  }
+
+  tmp.resultMsg = consequence + boonMsg;
+  evaluateBadges();
+  saveState();
+
+  if(state.turn % 4 === 0 && state.rank < rankMax()){
+    tryRankUp();
+  } else {
+    screen = 'result';
+    render();
+  }
+}
+
+function handleDeath(){
+  sndFail();
+  state.ended = true;
+  state.endReason = 'blessure de fin de carrière';
+  archiveVoie();
+  evaluateBadges();
+  saveState();
+  screen = 'death';
+  render();
+}
+
+function tryRankUp(){
+  const shuffled = QUIZ.slice().sort(()=>Math.random()-0.5);
+  tmp.quizQuestions = shuffled.slice(0,3);
+  tmp.quizIndex = 0;
+  tmp.quizCorrect = 0;
+  screen = 'quiz';
+  render();
+}
+function resolveRankAttempt(success){
+  // Capitaine gate avant Numéro 9
+  if(state.rank===9 && success){
+    state.rank = 10; // Capitaine d'équipe
+    state.tsuguko = true;
+    tmp.ceremony = {title:"Titre de Capitaine", text: state.mentorBond>=40
+      ? "Ton coach te regarde longuement, puis prononce les mots que tu espérais depuis des années :\n\n« Tu es prêt. À partir d'aujourd'hui, tu es le capitaine de cette équipe. »"
+      : "Après une évaluation exigeante, ton coach t'accorde enfin sa confiance :\n\n« Tu portes désormais le brassard de capitaine. Ne me déçois pas. »"};
+    sndLegendary();
+    screen='ceremony'; saveState(); render(); return;
+  }
+  if(state.rank===10 && success){
+    state.rank = 11; // Numéro 9 du Japon
+    tmp.ceremony = {title:"Le Numéro 9 du Japon", text:
+      "La clameur du stade résonne encore alors que le sélectionneur s'avance vers toi.\n\nIl te tend le maillot floqué du numéro 9, celui de l'attaquant absolu du pays. Ton ancien coach s'incline — pour la première fois, ce n'est plus lui qui te regarde de haut.\n\n« Tu es désormais "+state.name+", le Numéro 9 du Japon, maître du style "+powerObj().name+". »"};
+    sndLegendary();
+    screen='ceremony'; saveState(); render(); return;
+  }
+
+  if(success){
+    const wasEntryRank = state.rank===0;
+    state.rank = Math.min(state.rank+1, rankMax());
+    let ceremonyTitle = "Montée en grade";
+    let ceremonyText = "Après des mois d'efforts, ta progression est reconnue.\n\nNouveau rang : "+rankName()+".";
+    if(wasEntryRank && !state.brigade){
+      const pool = GROUPS.filter(g=>g.id!=='secrete');
+      const picked = pool[Math.floor(Math.random()*pool.length)];
+      state.brigade = picked.id;
+      ceremonyTitle = "Montée en grade & Loterie";
+      ceremonyText += "\n\n🎟️ Une loterie décide aussitôt de ton affectation : tu rejoins "+picked.icon+" "+picked.name+" !";
+      sndReveal();
+    }
+    tmp.ceremony = {title:ceremonyTitle, text: ceremonyText};
+    sndSuccess();
+    screen='ceremony';
+  } else {
+    tmp.ceremony = {title:"Grade refusé", text:
+      "Ce n'est pas encore le moment. Il te faudra revenir plus fort pour prétendre au rang suivant."};
+    sndFail();
+    screen='ceremony';
+  }
+  evaluateBadges();
+  saveState();
+  render();
+}
+
+/* ============================= RENDER ============================= */
+function render(){
+  const app = document.getElementById('app');
+  if(screen==='splash') return renderSplash(app);
+  if(screen==='create') return renderCreate(app);
+  if(!state){ screen='splash'; return renderSplash(app); }
+  let html = renderStatusBar() ;
+  if(screen==='home') html += renderHome();
+  else if(screen==='event') html += renderEvent();
+  else if(screen==='result') html += renderResult();
+  else if(screen==='quiz') html += renderQuiz();
+  else if(screen==='character') html += renderCharacterTab();
+  else if(screen==='relations') html += renderRelationsTab();
+  else if(screen==='archive') html += '<div id="archwrap"></div>';
+  else if(screen==='end') html += renderEnd();
+  else if(screen==='death') html += renderDeath();
+  else if(screen==='badges') html += renderBadges();
+  else if(screen==='journal') html += renderJournal();
+  else if(screen==='quizzFree') html += renderQuizzFree();
+  else if(screen==='sig') html += renderSig();
+  else if(screen==='training') html += renderTraining();
+
+  html += renderBottomNav();
+  app.innerHTML = html;
+  if(screen==='archive') renderArchiveAsync();
+  if(screen==='ceremony') renderCeremonyOverlay();
+}
+
+function renderStatusBar(){
+  return `<div class="statusbar">
+    <span>An <b>${state.year}</b> · Jour <b>${state.day}</b></span>
+    <span class="rankchip">${rankName()}</span>
+  </div>`;
+}
+
+function renderBottomNav(){
+  const tabs = [
+    {id:'home',ic:'⚽',lbl:'Voie'},
+    {id:'character',ic:'👤',lbl:'Fiche'},
+    {id:'relations',ic:'💞',lbl:'Liens'},
+    {id:'archive',ic:'🏛️',lbl:'Panthéon'},
+  ];
+  return `<div class="bottomnav">${tabs.map(t=>`
+    <button class="${screen===t.id?'active':''}" onclick="goTab('${t.id}')">
+      <span class="ic">${t.ic}</span>${t.lbl}
+    </button>`).join('')}</div>`;
+}
+/* ============================= SIGNATURE : MATCH & CLASSEMENT ============================= */
+const SIG_RIVALS = ['Isagi Yoichi','Rin Itoshi','Seishiro Nagi','Meguru Bachira','Shoei Barou','Reo Mikage','Hyoma Chigiri','Ryusei Shido','Kunigami Rensuke','Hiori Yo','Gagamaru Gin','Kurona Ranze','Raichi Jingo','Aryu Jyubei'];
+const SIG_ACTIONS = {
+  tir:{icon:'⚽',n:'Tirer au but',stat:'combat'},
+  dribble:{icon:'🌀',n:'Dribbler',stat:'technique'},
+  passe:{icon:'🎯',n:'Faire la passe',stat:'esprit'},
+  defense:{icon:'🛡️',n:'Défendre dur',stat:'endurance'}
+};
+const SIG_SITS = [
+ {t:"Contre-attaque éclair : tu reçois le ballon à 25 mètres, la défense est en retard.",best:'dribble'},
+ {t:"Un centre arrive dans la surface, personne n'a la maîtrise du ballon.",best:'tir'},
+ {t:"Ton coéquipier est démarqué, mais un défenseur te colle.",best:'passe'},
+ {t:"L'adversaire monte en pression et menace ton but.",best:'defense'},
+ {t:"Corner pour ton équipe. Le ballon revient dans l'axe, ouvert.",best:'tir'},
+ {t:"Ton ailier te fait signe : un espace est libre dans le dos de la défense.",best:'passe'},
+ {t:"Duel au milieu du terrain, 50/50.",best:'defense'},
+ {t:"Tu es seul face au gardien, mais tu as aussi un partenaire libre à ta droite.",best:'tir'}
+];
+function sigS(){
+  if(!state.sig){
+    state.sig = {goals:0, assists:0, matches:0, wins:0, usedTurn:-1, npc:SIG_RIVALS.map(n=>({n:n,pts:Math.floor(10+Math.random()*50)}))};
+  }
+  return state.sig;
+}
+function sigPoints(){ const s=sigS(); return s.goals*3+s.assists*2+s.wins*2+s.matches; }
+function sigRank(){
+  const me = sigPoints(), s = sigS();
+  return 1 + s.npc.filter(x=>x.pts>me).length;
+}
+function sigFailMod(f){ return Math.max(0, f - Math.min(0.15, Math.floor(sigS().goals/3)*0.01)); }
+function renderSig(){
+  const s = sigS(), ready = s.usedTurn!==state.turn;
+  const m = tmp.sigMatch;
+  let body;
+  if(tmp.sigRes){
+    body = `<p class="eventtext">${tmp.sigRes}</p><button class="btn-main" style="width:100%;" onclick="tmp.sigRes=null;tmp.sigMatch=null;render();">Retour</button>`;
+  } else if(m){
+    const sit = SIG_SITS[m.sit];
+    body = `<p class="small" style="margin:0 0 6px;">Minute ${m.min}' · Score : ${m.us}-${m.them}</p>
+      <p class="eventtext" style="margin-bottom:10px;">${sit.t}</p>` +
+      Object.keys(SIG_ACTIONS).map(k=>`<button class="choice" onclick="sigAct('${k}')">${SIG_ACTIONS[k].icon} ${SIG_ACTIONS[k].n}<span class="tag">${SIG_ACTIONS[k].stat}</span></button>`).join('');
+  } else {
+    body = ready
+      ? `<button class="btn-main" style="width:100%;" onclick="sigKickoff()">⚽ Lancer le match (5 actions)</button>`
+      : `<p class="small" style="margin:0;">Le prochain match est dans quelques jours. Avance dans ton chapitre.</p>`;
+  }
+  const board = [{n:state.name+' (toi)',pts:sigPoints(),me:true}].concat(s.npc.map(x=>({n:x.n,pts:x.pts}))).sort((a,b)=>b.pts-a.pts).slice(0,8);
+  return `<div class="panel">
+    <h2>⚽ Match</h2>
+    <p class="small" style="margin:0 0 8px;">Buts ${s.goals} · Passes décisives ${s.assists} · Matchs ${s.wins}V/${s.matches} · Classement #${sigRank()}</p>
+    ${body}
+  </div>
+  <div class="panel">
+    <h2>🏆 Classement du Blue Lock</h2>
+    ${board.map((b,i)=>`<div class="row" style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12.5px;${b.me?'color:var(--gold);font-weight:700;':''}"><span>${i+1}. ${b.n}</span><span>${b.pts} pts</span></div>`).join('')}
+  </div>`;
+}
+function sigKickoff(){
+  sndClick();
+  tmp.sigMatch = {min:0, step:0, us:0, them:Math.floor(Math.random()*2), goals:0, assists:0, sit:Math.floor(Math.random()*SIG_SITS.length), hurt:false};
+  tmp.sigMatch.min = 8; render();
+}
+function sigAct(k){
+  const m = tmp.sigMatch, sit = SIG_SITS[m.sit], a = SIG_ACTIONS[k], st = state.stats;
+  const posBonus = {attaquant:k==='tir',ailier:k==='dribble',milieu_off:k==='passe',milieu_def:k==='defense',defenseur:k==='defense',gardien:k==='defense'}[state.position] ? 0.08 : 0;
+  let p = 0.30 + st[a.stat]/120 + posBonus + (k===sit.best?0.22:0) - (st.vigueur<40?0.12:0) - (state.injury?0.08:0);
+  p = clamp(p,0.1,0.92);
+  const ok = Math.random()<p;
+  if(ok){
+    if(k==='tir'){ m.us++; m.goals++; }
+    else if(k==='passe'){ m.us += Math.random()<0.5?1:0; if(Math.random()<0.6) m.assists++; }
+    else if(k==='dribble'){ if(Math.random()<0.5){ m.us++; m.goals++; } }
+    else if(k==='defense'){ m.them = Math.max(0,m.them-0); }
+  } else {
+    if(k==='defense'){ m.them++; }
+    if(Math.random()<0.1 && !m.hurt){ m.hurt = true; }
+  }
+  sndClick();
+  m.step++;
+  if(m.step>=5) return sigFulltime();
+  m.min += 14 + Math.floor(Math.random()*8);
+  m.sit = Math.floor(Math.random()*SIG_SITS.length);
+  render();
+}
+function sigFulltime(){
+  const m = tmp.sigMatch, s = sigS();
+  s.matches++; s.goals += m.goals; s.assists += m.assists; s.usedTurn = state.turn;
+  const win = m.us>m.them;
+  if(win) s.wins++;
+  s.npc.forEach(n=>{ n.pts += Math.floor(Math.random()*7); });
+  let msg = `Coup de sifflet : ${m.us}-${m.them} ${win?'(victoire)':m.us===m.them?'(nul)':'(défaite)'}.\nTes stats : ${m.goals} but(s), ${m.assists} passe(s) décisive(s).`;
+  applyEff({fame:m.goals*2+m.assists+(win?2:0), vigueur:-8, combat:m.goals>0?1:0, esprit:m.assists>0?1:0}, true);
+  if(m.hurt){ state.injury = {left:Math.max(2,state.injury?state.injury.left:0)}; msg += '\n🩹 Un tacle te laisse une blessure.'; }
+  const rk = sigRank();
+  msg += `\nClassement actuel : #${rk}.`;
+  if(rk<=3){ applyEff({fame:2}, true); msg += ' Tu fais partie du top 3 : Renommée +2.'; }
+  if(win) sndSuccess(); else sndFail();
+  tmp.sigMatch = null; tmp.sigRes = msg;
+  saveState(); evaluateBadges(); render();
+}
+
+function goTab(id){ sndClick(); screen=id; render(); }
+
+function renderHome(){
+  const p = powerObj();
+  const s = state.stats;
+  const chaptersToExam = 4 - (state.turn % 4);
+  const lastLog = state.log.length ? state.log[state.log.length-1] : null;
+  const badgeCount = unlockedBadges.length;
+
+  return `
+  <div class="charcard">
+    <div class="avatar">${avatarIcon()}</div>
+    <div class="info">
+      <div class="name">${state.name}</div>
+      <div class="sub">${POS_ICON[state.position].icon} ${POS_ICON[state.position].name} · ${p.icon} ${p.name}${state.brigade? ' · '+GROUPS.find(b=>b.id===state.brigade).name:''}</div>
+      <div class="power">⚽ Niveau : ${powerScore()}</div>
+    </div>
+  </div>
+
+  <div class="barwrap">
+    <div class="barlabel"><span>Vigueur</span><span>${Math.round(s.vigueur)}/100</span></div>
+    <div class="bar vig"><i style="width:${s.vigueur}%"></i></div>
+  </div>
+
+  <div class="panel">
+    <h2>Ta voie continue</h2>
+    ${consequenceBanner()}
+    <p class="small" style="margin:0 0 6px;">Renommée : <b style="color:var(--gold)">${Math.round(s.fame)}</b> · Examen de grade dans ${chaptersToExam} chapitre${chaptersToExam>1?'s':''}</p>
+    ${s.vigueur<20?'<p class="small" style="color:var(--danger);margin:0 0 10px;">Ta vigueur est basse — les prochains matchs seront plus risqués, jusqu\'à la blessure de fin de carrière.</p>':''}
+    <button class="btn-main" style="width:100%;" onclick="startTurn()">Continuer la voie</button>
+  </div>
+
+  <div class="tilegrid">
+    <button class="tile" onclick="tmp.sig=null;tmp.sigMatch=null;tmp.sigRes=null;tmp.sigMode=null;goTab('sig')"><span class="ic">⚽</span>Match<span class="tile-sub">Classement #${sigRank()}</span></button>
+    <button class="tile" onclick="goTab('training')"><span class="ic">🏋️</span>Entraînement</button>
+    <button class="tile" onclick="goTab('badges')"><span class="ic">🏅</span>Badges<span class="tile-sub">${badgeCount}/${BADGES.length}</span></button>
+    <button class="tile" onclick="goTab('archive')"><span class="ic">🏛️</span>Panthéon</button>
+    <button class="tile" onclick="goTab('quizzFree')"><span class="ic">🧠</span>Quizz</button>
+    <button class="tile" onclick="goTab('journal')"><span class="ic">📜</span>Journal</button>
+  </div>
+
+  ${lastLog? `
+  <div class="panel">
+    <h2>Dernier chapitre</h2>
+    <p class="small" style="margin:0 0 6px;">${lastLog.text}</p>
+    <p class="small" style="margin:0;color:var(--gold);">${lastLog.consequence || ''}</p>
+  </div>`:''}
+  `;
+}
+
+function renderEvent(){
+  const ev = tmp.currentEvent;
+  return `<div class="panel">
+    <h2>Chapitre ${state.turn+1}</h2>
+    <div class="eventtext">${ev.text}</div>
+    ${ev.choices.map((c,i)=>`
+      <button class="choice" onclick="resolveChoice(EVENTS.find(e=>e.id==='${ev.id}'),EVENTS.find(e=>e.id==='${ev.id}').choices[${i}])">
+        ${c.label}${c.tag?`<span class="tag">${c.tag}</span>`:''}
+      </button>`).join('')}
+  </div>`;
+}
+
+function renderResult(){
+  return `<div class="panel">
+    <h2>Conséquences</h2>
+    <div class="eventtext">${tmp.resultMsg}</div>
+    <button class="btn-main" style="width:100%;" onclick="screen='home';render();">Reprendre la voie</button>
+  </div>`;
+}
+
+function renderQuiz(){
+  const q = tmp.quizQuestions[tmp.quizIndex];
+  return `<div class="panel">
+    <h2>Épreuve avant le grade — Question ${tmp.quizIndex+1}/3</h2>
+    <p class="small" style="margin:0 0 12px;">Le staff teste tes connaissances avant d'approuver ta promotion. Il faut au moins 2 bonnes réponses sur 3.</p>
+    <div class="eventtext" style="margin-bottom:10px;">${q.q}</div>
+    ${q.a.map((a,i)=>`<button class="choice" onclick="answerQuiz(${i})">${a}</button>`).join('')}
+  </div>`;
+}
+function answerQuiz(i){
+  sndClick();
+  const q = tmp.quizQuestions[tmp.quizIndex];
+  if(i===q.c) tmp.quizCorrect++;
+  tmp.quizIndex++;
+  if(tmp.quizIndex>=3){
+    resolveRankAttempt(tmp.quizCorrect>=2);
+  } else {
+    render();
+  }
+}
+
+function renderCharacterTab(){
+  const p = powerObj();
+  const s = state.stats;
+  const stats = [['Combat','combat'],['Endurance','endurance'],['Technique','technique'],['Esprit','esprit'],['Liens','lien']];
+  return `
+  <div class="charcard">
+    <div class="avatar">${avatarIcon()}</div>
+    <div class="info">
+      <div class="name">${state.name}</div>
+      <div class="sub">${POS_ICON[state.position].icon} ${POS_ICON[state.position].name} · ${FAM_ICON[state.family].name}</div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>${p.icon} ${p.name}</h2>
+    <p class="small" style="margin:0 0 8px;color:${RARITY_COLOR[p.rarity]}">${p.rarity}</p>
+    <p class="small" style="margin:0;">${p.desc}</p>
+    ${p.mentor?`<div class="divider"></div><p class="small" style="margin:0;">Coach : <b style="color:var(--ink)">${p.mentor}</b></p>`:''}
+  </div>
+  <div class="panel">
+    <h2>Aptitudes</h2>
+    <div class="statgrid">
+      ${stats.map(([lbl,k])=>`
+        <div class="statrow">
+          <div class="lbl"><span>${lbl}</span><b>${Math.round(s[k])}</b></div>
+          <div class="stbar"><i style="width:${clamp(s[k],0,100)}%"></i></div>
+        </div>`).join('')}
+    </div>
+    <div class="divider"></div>
+    <p class="small" style="margin:0;">Renommée : <b style="color:var(--gold)">${Math.round(s.fame)}</b></p>
+  </div>
+  <div class="panel">
+    <h2>Grade</h2>
+    <p class="small" style="margin:0;">${rankName()} ${state.rank<rankMax()?'· niveau '+(state.rank+1)+' / '+(rankMax()+1):'· rang maximal atteint'}</p>
+  </div>
+  <div class="panel">
+    <h2>${FAM_ICON[state.family].icon} Famille</h2>
+    <p class="small" style="margin:0 0 6px;"><b style="color:var(--ink)">${FAM_ICON[state.family].name}</b></p>
+    <p class="small" style="margin:0 0 8px;">${FAM_ICON[state.family].desc}</p>
+    <div class="divider"></div>
+    <p class="small" style="margin:0;"><b style="color:var(--gold)">${FAM_ICON[state.family].particulariteName}</b><br>${FAM_ICON[state.family].particulariteDesc}</p>
+  </div>
+  <div class="panel">
+    <h2>Dons &amp; trouvailles</h2>
+    ${state.dons.length? state.dons.slice().reverse().map(d=>`<p class="small" style="margin:0 0 4px;">${d.icon} ${d.name} <span style="color:var(--ink-dim);">(chap. ${d.turn})</span></p>`).join('') : '<p class="small" style="margin:0;">Rien de notable encore recueilli sur ta route.</p>'}
+  </div>
+  <div class="panel">
+    <h2>Objets &amp; artefacts</h2>
+    ${state.items.length? state.items.slice().reverse().map(it=>`
+      <div style="margin-bottom:10px;">
+        <p class="small" style="margin:0;color:var(--gold);">${it.icon} <b>${it.name}</b></p>
+        <p class="small" style="margin:2px 0 0;">${it.desc}</p>
+      </div>`).join('') : '<p class="small" style="margin:0;">Aucun objet particulier obtenu pour l\'instant. Certaines rencontres marquantes t\'en offriront peut-être un.</p>'}
+  </div>
+  <div class="panel">
+    <h2>Réglages</h2>
+    <button class="btn-ghost" onclick="toggleSound()">${settings.sound?'🔊 Sons activés':'🔇 Sons coupés'}</button>
+    <button class="btn-ghost" style="margin-top:8px;color:var(--danger);border-color:var(--danger);" onclick="resetCharacterNow(event)">🔄 Réinitialiser ma voie</button>
+  </div>
+  `;
+}
+function toggleSound(){ settings.sound=!settings.sound; saveSettings(); render(); if(settings.sound) sndClick(); }
+let _resetArmed = false;
+async function resetCharacterNow(ev){
+  const btn = ev && ev.currentTarget ? ev.currentTarget : null;
+  if(!_resetArmed){
+    _resetArmed = true;
+    if(btn){ btn.textContent = '⚠️ Appuie encore pour confirmer (irréversible)'; }
+    setTimeout(()=>{ _resetArmed = false; if(btn) btn.textContent = '🔄 Réinitialiser ma voie'; }, 5000);
+    return;
+  }
+  _resetArmed = false;
+  sndClick();
+  state = null;
+  unlockedBadges = [];
+  for(const k of ['bluelock-active-character','bluelock-badges','bluelock-archive-voies','bluelock-last-build']){
+    try{ await window.storage.delete(k, false); }catch(e){}
+    try{ await window.storage.set(k, k.endsWith('badges')||k.endsWith('archive-voies') ? '[]' : 'null', false); }catch(e){}
+  }
+  screen = 'create';
+  tmp = {char:{}};
+  render();
+}
+
+function renderRelationsTab(){
+  const p = powerObj();
+  return `
+  <div class="panel">
+    <h2>Réputation &amp; conséquences</h2>
+    <p class="small" style="margin:0 0 6px;">${repLabel()} (${state.honor>0?'+':''}${state.honor||0})</p>
+    <p class="small" style="margin:0 0 6px;">Attention attirée : ${state.heat||0}/4${state.injury?' · 🩹 Blessé ('+state.injury.left+' ch.)':''}</p>
+    <p class="small" style="margin:0;">${Object.keys(state.flags||{}).length ? 'Traces laissées par tes choix : '+Object.keys(state.flags).length : 'Aucune trace marquante pour le moment.'}</p>
+  </div>
+  <div class="panel">
+    <h2>Coach</h2>
+    ${p.mentor ? `
+      <p class="small" style="margin:0 0 8px;"><b style="color:var(--ink)">${p.mentor}</b> guide ta progression.</p>
+      <div class="barlabel"><span>Confiance</span><span>${state.mentorBond}/100</span></div>
+      <div class="bar"><i style="width:${state.mentorBond}%"></i></div>
+    ` : `<p class="small" style="margin:0;">Aucun coach attitré pour l'instant.</p>`}
+  </div>
+  <div class="panel">
+    <h2>Lien du cœur</h2>
+    ${state.romanceName ? `
+      <p class="small" style="margin:0 0 8px;">Un lien s'est noué avec <b style="color:var(--ink)">${state.romanceName}</b>.</p>
+      <div class="barlabel"><span>Attachement</span><span>${state.romanceBond}/100</span></div>
+      <div class="bar"><i style="width:${state.romanceBond}%"></i></div>
+    ` : `<p class="small" style="margin:0;">Pour l'instant, ton cœur reste tout entier tourné vers le programme.</p>`}
+  </div>
+  <div class="panel">
+    <h2>Club</h2>
+    ${state.brigade ? `<p class="small" style="margin:0;">Tu portes les couleurs de <b style="color:var(--ink)">${GROUPS.find(b=>b.id===state.brigade).name}</b>.</p>`
+      : `<p class="small" style="margin:0;">Tu n'as pas encore rejoint de club. Une occasion se présentera peut-être.</p>`}
+    ${state.secretClue>0 && !state.inSecretBrigade ? `<p class="small" style="margin-top:8px;color:var(--gold)">Indices recueillis sur une possible sélection : ${state.secretClue}/3</p>`:''}
+  </div>
+  `;
+}
+
+function renderBadges(){
+  return `<div class="panel">
+    <h2>🏅 Badges</h2>
+    <p class="small" style="margin:0 0 12px;">${unlockedBadges.length}/${BADGES.length} obtenus. Ces badges sont partagés entre toutes tes voies.</p>
+    ${BADGES.map(b=>{
+      const unlocked = unlockedBadges.includes(b.id);
+      return `<div class="badge-item ${unlocked?'':'locked'}">
+        <span class="ic">${unlocked? b.icon : '❔'}</span>
+        <div>
+          <p class="small" style="margin:0;color:${unlocked?'var(--gold)':'var(--ink-dim)'};"><b>${unlocked? b.name : '???'}</b></p>
+          <p class="small" style="margin:2px 0 0;">${unlocked? b.desc : "Badge encore verrouillé."}</p>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderJournal(){
+  const entries = state.log.slice().reverse();
+  return `<div class="panel">
+    <h2>📜 Journal de la voie</h2>
+    ${entries.length===0? '<p class="small" style="margin:0;">Aucun chapitre écrit pour l\'instant.</p>' : entries.map(l=>`
+      <div class="journal-entry">
+        <p class="small" style="margin:0 0 4px;color:var(--ink-dim);">Chapitre ${l.turn}</p>
+        <p class="small" style="margin:0 0 4px;">${l.text}</p>
+        <p class="small" style="margin:0;color:var(--gold);">${l.consequence||''}</p>
+      </div>`).join('')}
+  </div>`;
+}
+
+function renderQuizzFree(){
+  if(!tmp.freeQuiz){ tmp.freeQuiz = QUIZ[Math.floor(Math.random()*QUIZ.length)]; tmp.freeQuizResult = null; }
+  const q = tmp.freeQuiz;
+  return `<div class="panel">
+    <h2>🧠 Quizz</h2>
+    <p class="small" style="margin:0 0 12px;">Teste tes connaissances sur l'univers. Une bonne réponse t'apporte un peu de renommée.</p>
+    <div class="eventtext" style="margin-bottom:10px;">${q.q}</div>
+    ${tmp.freeQuizResult===null
+      ? q.a.map((a,i)=>`<button class="choice" onclick="answerFreeQuiz(${i})">${a}</button>`).join('')
+      : `<p class="eventtext">${tmp.freeQuizResult}</p><button class="btn-main" style="width:100%;" onclick="tmp.freeQuiz=null;render();">Une autre question</button>`}
+  </div>`;
+}
+function answerFreeQuiz(i){
+  sndClick();
+  const ok = i===tmp.freeQuiz.c;
+  if(ok){ applyEff({fame:3}, true); saveState(); sndSuccess(); tmp.freeQuizResult = "Bonne réponse ! +3 Renommée."; }
+  else { sndFail(); tmp.freeQuizResult = "Mauvaise réponse. La bonne réponse était : "+tmp.freeQuiz.a[tmp.freeQuiz.c]+"."; }
+  render();
+}
+
+function renderTraining(){
+  const cats = [];
+  TRAININGS.forEach(t=>{ if(!cats.includes(t.cat)) cats.push(t.cat); });
+  return `<div class="panel">
+    <h2>🏋️ Entraînement</h2>
+    <p class="small" style="margin:0;">Choisis précisément ce que tu travailles aujourd'hui, plutôt que de laisser le hasard décider. Chaque séance compte comme un chapitre et peut déclencher un examen de grade.</p>
+  </div>` + cats.map(cat=>`
+    <div class="panel">
+      <h3>${cat}</h3>
+      ${TRAININGS.map((t,i)=> t.cat===cat ? `
+        <button class="choice" onclick="resolveTraining(${i})">
+          ${t.icon} ${t.name}
+          <span class="tag">${t.desc}${effSummary(t.eff)? ' — '+effSummary(t.eff) : ''}</span>
+        </button>` : '').join('')}
+    </div>`).join('');
+}
+
+function renderDeath(){
+  return `<div class="panel centered">
+    <h2>La voie s'arrête ici</h2>
+    <p class="eventtext">${state.name} voit sa carrière s'arrêter sur blessure, au rang de <b>${rankName()}</b>, après ${state.year} ans de parcours.</p>
+    <p class="small" style="margin-bottom:16px;">Une blessure de fin de carrière est possible sur cette voie — elle est désormais gravée dans le Panthéon.</p>
+    <button class="btn-main" style="width:100%;margin-bottom:8px;" onclick="relaunchSameBuild()">Relancer (même profil)</button>
+    <button class="btn-ghost" style="width:100%;" onclick="resetToCreate()">Nouvelle voie</button>
+  </div>`;
+}
+
+async function renderArchiveAsync(){
+  const wrap = document.getElementById('archwrap');
+  let arr = [];
+  try{ const r = await window.storage.get('bluelock-archive-voies', false); arr = r? JSON.parse(r.value):[]; }catch(e){}
+  if(!wrap) return;
+  if(arr.length===0){
+    wrap.innerHTML = `<div class="panel"><h2>🏛️ Panthéon</h2><p class="small" style="margin:0;">Aucune voie achevée pour l'instant. Ton histoire actuelle est encore en cours.</p></div>`;
+    return;
+  }
+  wrap.innerHTML = `<div class="panel"><h2>🏛️ Panthéon</h2><p class="small" style="margin:0;">${arr.length} voie${arr.length>1?'s':''} gravée${arr.length>1?'s':''} dans la mémoire du programme.</p></div>` + arr.map(v=>{
+    const pw = STYLE_ICON[v.power];
+    const died = v.endReason==='blessure de fin de carrière';
+    return `<div class="panel">
+      <h2>${died?'💔':'👑'} ${v.name}</h2>
+      <p class="small" style="margin:0 0 4px;">${pw?pw.icon+' '+pw.name:''}</p>
+      <p class="small" style="margin:0 0 4px;">Grade final : <b style="color:var(--ink)">${RANKS[v.rank]}</b> · An ${v.year}</p>
+      <p class="small" style="margin:0;">Renommée : ${v.fame} — ${died?'blessure de fin de carrière':'voie menée à son terme'}</p>
+    </div>`;
+  }).join('');
+}
+
+function renderCeremonyOverlay(){
+  setTimeout(()=>{
+    const overlay = document.createElement('div');
+    overlay.className='ceremony';
+    overlay.innerHTML = `<div class="inner">
+      <h2>${tmp.ceremony.title}</h2>
+      <p>${tmp.ceremony.text}</p>
+      <button class="btn-main" onclick="closeCeremony()">Poursuivre</button>
+    </div>`;
+    document.body.appendChild(overlay);
+  },30);
+}
+function closeCeremony(){
+  document.querySelectorAll('.ceremony').forEach(e=>e.remove());
+  if(state.rank>=rankMax()){
+    state.ended = true;
+    state.endReason = "voie menée jusqu'au sommet";
+    archiveVoie();
+    screen='end';
+  } else {
+    screen='home';
+  }
+  saveState();
+  render();
+}
+
+function renderEnd(){
+  return `<div class="panel centered">
+    <h2>Ta voie s'achève ici</h2>
+    <p class="eventtext">${state.name} a atteint le rang de <b>${rankName()}</b>, avec ${Math.round(state.stats.fame)} points de renommée, après ${state.year} ans de parcours.</p>
+    <p class="small" style="margin-bottom:16px;">Cette voie est désormais gravée dans le Panthéon.</p>
+    <button class="btn-main" style="width:100%;margin-bottom:8px;" onclick="relaunchSameBuild()">Relancer (même profil)</button>
+    <button class="btn-ghost" style="width:100%;" onclick="resetToCreate()">Nouvelle voie</button>
+  </div>`;
+}
+function resetToCreate(){
+  state = null; saveState();
+  screen='create'; tmp={char:{}}; render();
+}
+async function relaunchSameBuild(){
+  sndClick();
+  let build = null;
+  try{ const r = await window.storage.get('bluelock-last-build', false); if(r) build = JSON.parse(r.value); }catch(e){}
+  if(!build){ resetToCreate(); return; }
+  state = newCharacter(build);
+  applyEff(FAM_ICON[state.family].bonus);
+  applyEff(POS_ICON[state.position].bonus);
+  saveState();
+  screen='home';
+  render();
+}
+
+/* ============================= CREATION FLOW ============================= */
+function renderSplash(app){
+  app.innerHTML = `
+  <div class="splash">
+    <div class="mon">⚽</div>
+    <h1>Le Verrou Bleu</h1>
+    <p>Blue Lock Chronicles — cinq ans après sa création, le programme a déjà accouché de la meilleure équipe du monde. Aujourd'hui, un nouveau contingent de candidats entre à son tour dans le Verrou Bleu, avec un seul objectif : devenir le Numéro 9 du Japon.<br>Chaque choix compte. À la fin, on regardera ton parcours.</p>
+    <button class="btn-main" onclick="sndClick();screen='create';tmp={char:{}};render();">Nouvelle voie</button>
+    ${state? `<button class="btn-ghost" onclick="sndClick();screen='home';render();">Reprendre ma voie</button>` : ''}
+  </div>`;
+}
+
+function renderCreate(app){
+  const c = tmp.char || {};
+  let step = tmp.step || 1;
+
+  if(step===1){
+    app.innerHTML = `<div class="panel" style="margin-top:24px;">
+      <h2>De quelle famille es-tu issu ?</h2>
+      <p class="small" style="margin:0 0 14px;">Ton passé familial façonne durablement ta voie : chaque famille a sa propre particularité.</p>
+      ${FAMILIES.map(f=>`
+        <button class="choice ${c.family===f.id?'sel':''}" style="${c.family===f.id?'border-color:var(--gold);':''}" onclick="setChar('family','${f.id}')">
+          ${f.icon} <b>${f.name}</b>
+          <span class="tag">${f.desc}</span>
+          <span class="tag" style="color:var(--gold);">${f.particulariteName} — ${f.particulariteDesc}</span>
+        </button>`).join('')}
+      <button class="btn-ghost" style="width:100%;margin:6px 0 14px;" onclick="rollRandomFamily()">🎲 Laisser le hasard décider</button>
+      ${tmp.familyWarn? '<p class="small" style="color:var(--danger);margin:0 0 10px;">Choisis une famille (ou laisse le hasard décider) avant de continuer.</p>' : ''}
+      <button class="btn-main" style="width:100%;" onclick="createNext1()">Continuer</button>
+    </div>`;
+    return;
+  }
+  if(step===2){
+    app.innerHTML = `<div class="panel" style="margin-top:24px;">
+      <h2>Qui es-tu ?</h2>
+      <p class="small" style="margin:0 0 14px;">Issu${c.gender==='F'?'e':''} de la ${FAM_ICON[c.family]? FAM_ICON[c.family].name : 'ta famille'}, reste à savoir qui tu es vraiment.</p>
+      <div class="field">
+        <label>Ton nom</label>
+        <input type="text" id="nameInput" value="${c.name||''}" oninput="tmp.char=tmp.char||{};tmp.char.name=this.value;" placeholder="Ex : Sora Ichinose">
+      </div>
+      <div class="field">
+        <label>Genre</label>
+        <div class="pillrow">
+          <button class="pill ${c.gender==='H'?'sel':''}" onclick="setChar('gender','H')">Homme</button>
+          <button class="pill ${c.gender==='F'?'sel':''}" onclick="setChar('gender','F')">Femme</button>
+        </div>
+      </div>
+      <button class="btn-main" style="width:100%;margin-top:8px;" onclick="createNext2()">Continuer</button>
+    </div>`;
+    return;
+  }
+  if(step===3){
+    app.innerHTML = `<div class="panel" style="margin-top:24px;">
+      <h2>Quel poste veux-tu jouer ?</h2>
+      <p class="small" style="margin:0 0 14px;">Ton poste est un choix, pas un tirage : c'est celui que tu veux défendre sur le terrain.</p>
+      ${POSITIONS.map(p=>`
+        <button class="choice ${c.position===p.id?'sel':''}" style="${c.position===p.id?'border-color:var(--gold);':''}" onclick="setChar('position','${p.id}')">
+          ${p.icon} <b>${p.name}</b>
+          <span class="tag">${p.desc}</span>
+        </button>`).join('')}
+      ${tmp.positionWarn? '<p class="small" style="color:var(--danger);margin:10px 0;">Choisis un poste avant de continuer.</p>' : ''}
+      <button class="btn-main" style="width:100%;margin-top:8px;" onclick="createNext3()">Continuer</button>
+    </div>`;
+    return;
+  }
+  if(step===4){
+    app.innerHTML = `<div class="panel" style="margin-top:24px;">
+      <h2>Détermine ton style de jeu</h2>
+      <div class="wheelbox">
+        <div class="wheelslot" id="wheelIcon">❓</div>
+        <div class="oddslist">
+          ${STYLES.map(x=>`<div class="row"><span>${x.icon} ${x.name}</span><span style="color:${RARITY_COLOR[x.rarity]}">${(x.w).toFixed(1)}%</span></div>`).join('')}
+        </div>
+        <button class="btn-main" style="width:100%;" id="rollBtn" onclick="rollPower()">Lancer le tirage</button>
+      </div>
+    </div>`;
+    return;
+  }
+  if(step===5){
+    const p = STYLE_ICON[c.power];
+    const f = FAM_ICON[c.family];
+    const pos = POS_ICON[c.position];
+    app.innerHTML = `<div class="panel centered" style="margin-top:24px;">
+      <h2>Ta voie commence</h2>
+      <div style="font-size:60px;margin:10px 0;">${p.icon}</div>
+      <p class="serif" style="font-size:18px;color:var(--gold);margin:0 0 4px;">${p.name}</p>
+      <p class="small" style="color:${RARITY_COLOR[p.rarity]};margin:0 0 14px;">${p.rarity}</p>
+      <p class="eventtext">${c.name}, ${pos.icon} ${pos.name.toLowerCase()}, issu${c.gender==='F'?'e':''} de la ${f.name}, entre au Blue Lock — cinq ans après sa création légendaire — avec un seul objectif : devenir le Numéro 9 du Japon.</p>
+      <button class="btn-main" style="width:100%;" onclick="finishCreation()">Commencer</button>
+    </div>`;
+    return;
+  }
+}
+function setChar(k,v){ tmp.char = tmp.char||{}; tmp.char[k]=v; render(); }
+function rollRandomFamily(){
+  sndClick();
+  tmp.char = tmp.char||{};
+  tmp.char.family = randomFamily().id;
+  render();
+}
+function createNext1(){
+  if(!tmp.char || !tmp.char.family){ tmp.familyWarn = true; render(); return; }
+  tmp.familyWarn = false;
+  sndClick();
+  tmp.step = 2; render();
+}
+function createNext2(){
+  const name = document.getElementById('nameInput').value.trim();
+  tmp.char = tmp.char||{};
+  if(!name){ document.getElementById('nameInput').style.borderColor='var(--danger)'; return; }
+  if(!tmp.char.gender) tmp.char.gender='H';
+  tmp.char.name = name;
+  sndClick();
+  tmp.step = 3; render();
+}
+function createNext3(){
+  if(!tmp.char || !tmp.char.position){ tmp.positionWarn = true; render(); return; }
+  tmp.positionWarn = false;
+  sndClick();
+  tmp.step = 4; render();
+}
+function rollPower(){
+  const btn = document.getElementById('rollBtn');
+  const slot = document.getElementById('wheelIcon');
+  btn.disabled = true;
+  const list = STYLES;
+  let ticks = 0;
+  const maxTicks = 18;
+  const interval = setInterval(()=>{
+    sndClick();
+    slot.textContent = list[Math.floor(Math.random()*list.length)].icon;
+    ticks++;
+    if(ticks>=maxTicks){
+      clearInterval(interval);
+      const chosen = weightedPick(list);
+      slot.textContent = chosen.icon;
+      tmp.char.power = chosen.id;
+      if(chosen.rarity==='Légendaire'||chosen.rarity==='Mythique'){ sndLegendary(); } else { sndReveal(); }
+      setTimeout(()=>{ tmp.step=5; render(); }, 600);
+    }
+  }, 70);
+}
+function finishCreation(){
+  sndClick();
+  state = newCharacter(tmp.char);
+  applyEff(FAM_ICON[state.family].bonus);
+  applyEff(POS_ICON[state.position].bonus);
+  saveState();
+  try{ window.storage.set('bluelock-last-build', JSON.stringify(tmp.char), false); }catch(e){}
+  screen='home';
+  render();
+}
+
+/* ============================= INIT ============================= */
+loadAll();
+</script>
+<a id="portail-link" href="../index.html" style="position:fixed;left:8px;bottom:70px;z-index:50;font:11px system-ui;color:#fff;background:#000a;border:1px solid #fff4;padding:4px 8px;text-decoration:none;border-radius:4px">← Portail</a>
+</body>
+</html>

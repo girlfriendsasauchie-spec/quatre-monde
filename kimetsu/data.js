@@ -5,12 +5,12 @@ window.DATA = {
   tagline:'Trois nuits. Trois démons. Chaque heure compte : quand l\'aube se lève, ce qui n\'est pas réglé se règle sans toi.',
   defaultName:'Ren', start:'intro', res0:{nuit:0,indices:0,arc:1},
   chars:{
-    me:{name:'Toi',o:'#1f3a2e',accent:'#d33',x:['band'],color:'#ffd35a'},
+    me:{name:'Toi',o:'#1f3a2e',accent:'#d33',x:['band','katana'],color:'#ffd35a'},
     aoyagi:{name:'Maître Aoyagi',s:'#e8cfa8',h:'#ddd',hs:'none',o:'#e8e0d0',accent:'#a22',color:'#e8e0d0'},
-    hoshino:{name:'Hoshino Gen',s:'#d8b088',h:'#555',hs:'short',x:['scar','band'],o:'#2a2a3a',accent:'#a22',color:'#e8a050',ex:'calm'},
-    sayo:{name:'Sayo',s:'#f6d9bc',h:'#3a1a2a',hs:'pony',x:['cheek'],o:'#8a2a4a',accent:'#fff',color:'#ff9ab8',ex:'happy'},
-    kaito:{name:'Kaito',s:'#f0cfa8',h:'#d8b040',hs:'spiky',x:['earring'],o:'#2a4a6a',accent:'#9cf',color:'#7ac0ff',ex:'angry'},
-    rin:{name:'Rin Kazahaya',s:'#f4dcc0',h:'#3a8a7a',hs:'long',o:'#2a7a6a',accent:'#fff',color:'#7be0c8'},
+    hoshino:{name:'Hoshino Gen',s:'#d8b088',h:'#555',hs:'short',x:['scar','band','katana'],o:'#2a2a3a',accent:'#a22',color:'#e8a050',ex:'calm'},
+    sayo:{name:'Sayo',s:'#f6d9bc',h:'#3a1a2a',hs:'pony',x:['cheek','ribbon'],o:'#8a2a4a',accent:'#fff',color:'#ff9ab8',ex:'happy'},
+    kaito:{name:'Kaito',s:'#f0cfa8',h:'#d8b040',hs:'spiky',x:['earring','scarf','katana'],o:'#2a4a6a',accent:'#9cf',color:'#7ac0ff',ex:'angry'},
+    rin:{name:'Rin Kazahaya',x:['katana'],s:'#f4dcc0',h:'#3a8a7a',hs:'long',o:'#2a7a6a',accent:'#fff',color:'#7be0c8'},
     ogre:{name:'Ogre des glycines',s:'#8aa070',h:'#222',hs:'mohawk',x:['horns','fangs','slit'],e:'#ff3030',o:'#3a2a1a',ex:'angry',color:'#c86060'},
     lanterne:{name:'Mère-Lanterne',s:'#d8c0c8',h:'#e8e0d0',hs:'long',x:['horns','slit','fangs'],e:'#ffb030',o:'#8a2a1a',ex:'happy',color:'#ffb030'},
     peintre:{name:'Le Peintre',s:'#c8c8d8',h:'#111',hs:'bob',x:['slit','glasses'],e:'#a060ff',o:'#222244',ex:'calm',color:'#b090ff'}

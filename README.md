@@ -27,3 +27,6 @@ Projet de fan sans but lucratif : textes et personnages originaux inspirés des 
 
 ## Images de personnages (Grok, etc.)
 Déposer une image dans `assets/portraits/<monde>/<id>.png` (ou `.webp`, `.jpg`) : le site l'utilise automatiquement à la place du dessin. L'identifiant est celui du personnage dans `<monde>/data.js` (ex. `sayo`). La page `grok.html` génère un prompt différent pour chaque personnage.
+
+## Styles de portrait
+Par défaut : manga (traits d'encre, trames). Ajouter à l'adresse d'une page : `?style=pixel` (pixel art), `?style=bw` (manga noir et blanc), `?style=vector` (ancien dessin).

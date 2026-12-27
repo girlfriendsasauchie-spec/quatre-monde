@@ -5,11 +5,11 @@ window.DATA = {
   tagline:'Quatre lieux, un seul chemin : tu choisis l\'ordre des rencontres. Ce que les autres pensent de toi décidera de la dernière bataille.',
   defaultName:'Ichi', start:'prologue', res0:{},
   chars:{
-    me:{name:'Toi',o:'#111',accent:'#fff',color:'#9fd2ff',x:[]},
-    eiji:{name:'Eiji',s:'#e8c8a0',h:'#8a5a2a',hs:'short',x:['cheek'],o:'#5a4a3a',accent:'#ddd',color:'#ffb870',ex:'happy'},
-    rindo:{name:'Capitaine Rindō',s:'#f2dcc4',h:'#e4e4ec',hs:'long',o:'#e8e8f0',accent:'#3E7CB1',color:'#9fd2ff',ex:'calm'},
+    me:{name:'Toi',o:'#111',accent:'#fff',color:'#9fd2ff',x:['katana']},
+    eiji:{name:'Eiji',s:'#e8c8a0',h:'#8a5a2a',hs:'short',x:['cheek','katana','ahoge'],o:'#5a4a3a',accent:'#ddd',color:'#ffb870',ex:'happy'},
+    rindo:{name:'Capitaine Rindō',x:['cape'],s:'#f2dcc4',h:'#e4e4ec',hs:'long',o:'#e8e8f0',accent:'#3E7CB1',color:'#9fd2ff',ex:'calm'},
     maki:{name:'Lieutenante Maki',s:'#f2d4b4',h:'#222',hs:'pony',x:['glasses'],o:'#1a1a22',accent:'#fff',color:'#c0c8ff',ex:'angry'},
-    hayate:{name:'Hayate',s:'#e8c4a0',h:'#b42a2a',hs:'spiky',x:['scar','band'],o:'#22283a',accent:'#f55',color:'#ff7070',ex:'angry'},
+    hayate:{name:'Hayate',s:'#e8c4a0',h:'#b42a2a',hs:'spiky',x:['scar','band','katana'],o:'#22283a',accent:'#f55',color:'#ff7070',ex:'angry'},
     gill:{name:'Hollow errant',s:'#e8e8e8',h:'#222',hs:'none',x:['hollowmask'],e:'#f33',o:'#111',ex:'angry',color:'#ccc'},
     valkan:{name:'Valkan',s:'#e4e4ea',h:'#e8e8f0',hs:'mohawk',x:['hollowmask','scar'],e:'#6ff',o:'#f4f4f8',accent:'#222',ex:'calm',color:'#8ff'}
   },

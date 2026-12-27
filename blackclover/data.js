@@ -15,12 +15,12 @@ window.DATA = {
   tagline:'Un royaume, douze jours, cinq quêtes. Ce que tu apprends en chemin décidera de ce que tu peux invoquer à la fin.',
   defaultName:'Asta', start:'ouverture', res0:{jour:1},
   chars:{
-    me:{name:'Toi',o:'#2a5a3a',accent:'#e3c26a',x:['clover'],color:'#9be36a'},
-    tomas:{name:'Frère Tomas',s:'#f2d4b4',h:'#222',hs:'short',o:'#e8e8e8',accent:'#e3c26a',color:'#e8e8e8',ex:'happy'},
-    lyra:{name:'Lyra',s:'#f2d4b4',h:'#6a2aaa',hs:'bob',x:['cheek'],o:'#2a3a8a',accent:'#fff',color:'#b88aff',ex:'happy'},
-    gorm:{name:'Capitaine Gorm',s:'#c68e62',h:'#222',hs:'short',x:['scar'],o:'#6a1a1a',accent:'#e3c26a',color:'#ff8a6a',ex:'angry'},
+    me:{name:'Toi',o:'#2a5a3a',accent:'#e3c26a',x:['clover','grimoire'],color:'#9be36a'},
+    tomas:{name:'Frère Tomas',x:['grimoire'],s:'#f2d4b4',h:'#222',hs:'short',o:'#e8e8e8',accent:'#e3c26a',color:'#e8e8e8',ex:'happy'},
+    lyra:{name:'Lyra',s:'#f2d4b4',h:'#6a2aaa',hs:'bob',x:['cheek','grimoire'],o:'#2a3a8a',accent:'#fff',color:'#b88aff',ex:'happy'},
+    gorm:{name:'Capitaine Gorm',s:'#c68e62',h:'#222',hs:'short',x:['scar','cape'],o:'#6a1a1a',accent:'#e3c26a',color:'#ff8a6a',ex:'angry'},
     vesper:{name:'Vesper',s:'#e8d4c8',h:'#111',hs:'spiky',x:['slit'],e:'#aa44ff',o:'#1a0a2a',accent:'#a6f',color:'#c070ff',ex:'angry'},
-    skarn:{name:'Skarn le Renégat',s:'#caa888',h:'#1a1a1a',hs:'long',x:['scar','slit'],e:'#ff4040',o:'#2a1a1a',accent:'#e33',color:'#ff5050',ex:'angry'},
+    skarn:{name:'Skarn le Renégat',s:'#caa888',h:'#1a1a1a',hs:'long',x:['scar','slit','cape'],e:'#ff4040',o:'#2a1a1a',accent:'#e33',color:'#ff5050',ex:'angry'},
     esprit:{name:'Esprit de la forêt',s:'#a8d8a0',h:'#2a6a3a',hs:'long',x:['slit'],e:'#fff',o:'#2a6a3a',ex:'calm',color:'#b8ffb0'}
   },
   combats:{

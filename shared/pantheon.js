@@ -66,6 +66,8 @@ const Pantheon = (()=>{
       if(e.uni==='bleach'){ x.push('hollowmask'); }
       if(e.uni==='blackclover'){ x.push('slit'); }
     }
+    if(n()<.3) x.push(e.uni==='blackclover'?'grimoire':(e.uni==='bluelock'?'ahoge':(e.dark?'cape':'katana')));
+    if(n()<.12) x.push('scarf');
     const ex = died(e) ? 'sad' : (n()<.5 ? 'calm' : 'happy');
     return {s:pick(skins), h:pick(hairs), hs, e:pick(eyes), x, ex, o:e.dark?'#2a1020':'#24304a', accent:U.color, fit:U.fit, aura:e.dark?'#a040ff':U.aura, uni:e.uni, num:(hash(e.name||'')%99)+1, img:e.img};
   }

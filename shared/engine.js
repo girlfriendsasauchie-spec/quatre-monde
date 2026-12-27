@@ -59,13 +59,15 @@ const Story = (()=>{
         <div class="looks">${LOOKS.map((l,i)=>`<button class="look ${i===(S&&S.look||0)?'on':''}" data-i="${i}">${Art.portrait(Object.assign({o:D.chars.me.o,accent:D.chars.me.accent,x:D.chars.me.x||[]},l))}</button>`).join('')}</div>
         <input id="nm" maxlength="14" placeholder="Ton nom" value="${esc(saved&&saved.name||'')}">
         <button class="btn main" id="go">${D.startLabel||'Commencer'}</button>
+        <div class="rndrow"><button class="btn" id="rnd">🎲 Aventure aléatoire</button><input id="seed" inputmode="numeric" maxlength="12" placeholder="Graine (facultatif)"></div>
         ${saved&&saved.scene?`<button class="btn" id="cont">Continuer</button>`:''}
         <a class="back" href="../index.html">← Retour au portail</a>
       </div>`;
     let look = (saved&&saved.look)||0;
     ov.querySelectorAll('.look').forEach(b=>b.onclick=()=>{ look=+b.dataset.i; ov.querySelectorAll('.look').forEach(x=>x.classList.toggle('on',x===b)); sfx.click(); });
     $('#go',ov).onclick = ()=>{ sfx.click(); S = {name:($('#nm',ov).value.trim()||D.defaultName), look, flags:{}, aff:{}, res:Object.assign({},D.res0), scene:null, line:0, done:[]}; ov.className=''; ov.innerHTML=''; go(D.start); };
-    const c = $('#cont',ov); if(c) c.onclick = ()=>{ S=saved; ov.className=''; ov.innerHTML=''; go(S.scene, true); };
+    $('#rnd',ov).onclick = ()=>{ sfx.click(); const seed = Gen.parseSeed($('#seed',ov).value); S = {name:($('#nm',ov).value.trim()||D.defaultName), look, flags:{}, aff:{}, res:Object.assign({},D.res0), scene:null, line:0, done:[], gen:Gen.newState(seed)}; Gen.install(D, seed); ov.className=''; ov.innerHTML=''; go('g_start'); };
+    const c = $('#cont',ov); if(c) c.onclick = ()=>{ S=saved; if(S.gen) Gen.install(D, S.gen.seed); ov.className=''; ov.innerHTML=''; go(S.scene, true); };
   }
 
   /* ----- décors / portraits ----- */
@@ -109,7 +111,7 @@ const Story = (()=>{
     let done=false; const fin=()=>{ if(done) return; done=true; end(); };
     t.onclick = fin; setTimeout(fin, 2300);
   }
-  function refreshHud(){ $('#hud').innerHTML = D.hud ? D.hud(S) : ''; }
+  function refreshHud(){ $('#hud').innerHTML = (S && S.gen && D.genHud) ? D.genHud(S) : (D.hud ? D.hud(S) : ''); }
   function flash(kind){ const st=$('#stage'); st.classList.remove('shake','flash','dark'); void st.offsetWidth; st.classList.add(kind); setTimeout(()=>st.classList.remove(kind),700); }
 
   function playLines(sc){
@@ -185,7 +187,7 @@ const Story = (()=>{
   /* ----- fin / menu ----- */
   function ending(sc){
     const ov=$('#overlay'); ov.className='show end';
-    const rec = D.recap ? D.recap(S) : '';
+    const rec = (S.gen && D.genRecap) ? D.genRecap(S) : (D.recap ? D.recap(S) : '');
     ov.innerHTML = `<div class="tbox"><div class="tkicker">${sc.endKicker||'Fin'}</div><h1>${sc.endTitle||'Fin'}</h1><p class="tag">${sc.endText||''}</p>${rec}<button class="btn main" id="again">Rejouer</button><a class="back" href="../index.html">← Retour au portail</a></div>`;
     $('#again',ov).onclick = ()=>{ clear(); ov.className=''; ov.innerHTML=''; curBg=null; titleScreen(); };
   }

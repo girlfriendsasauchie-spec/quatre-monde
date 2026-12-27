@@ -30,3 +30,6 @@ Déposer une image dans `assets/portraits/<monde>/<id>.png` (ou `.webp`, `.jpg`)
 
 ## Styles de portrait
 Par défaut : manga (traits d'encre, trames). Ajouter à l'adresse d'une page : `?style=pixel` (pixel art), `?style=bw` (manga noir et blanc), `?style=vector` (ancien dessin).
+
+## Aventures aléatoires
+Sur l'écran titre de chaque chronique, « 🎲 Aventure aléatoire » génère une aventure complète à partir d'une graine (`shared/procgen.js`) : quête, mentor, alliés, ennemis, lieux, 6 étapes à deux routes (rencontre, épreuve, embuscade, halte, révélation), boss et fin selon les choix. La même graine redonne la même aventure.

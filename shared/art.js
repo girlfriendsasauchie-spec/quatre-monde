@@ -170,7 +170,7 @@ const Art = (()=>{
   }
   const Portrait = {fit:null, aura:null, uni:'', base:''};
   /* ---------- Portraits MANGA : traits d'encre, ombres en aplat, trames, grands yeux brillants ---------- */
-  function portraitManga(spec){
+  function portraitManga(spec, px){
     const s = Object.assign({s:'#f2cfa8',h:'#222',hs:'short',e:'#6a3a2a',o:'#3a4a6a',x:[],ex:'calm'}, spec||{});
     const k = ++uid, id = n => n+k, has = q => s.x.includes(q);
     let fit = s.fit || Portrait.fit || 'plain';
@@ -185,7 +185,7 @@ const Art = (()=>{
     const st = (c,w,extra)=>`stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${extra||''}`;
     const FACE = 'M24 47 C24 27 36 16 50 16 C64 16 76 27 76 47 C76 60 70 71 62 78 C57 83 53 86 50 86 C47 86 43 83 38 78 C30 71 24 60 24 47Z';
     let o = `<defs>
-      <radialGradient id="${id('au')}" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="${aura}" stop-opacity=".6"/><stop offset=".6" stop-color="${aura}" stop-opacity=".18"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient>
+      <radialGradient id="${id('au')}" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="${aura}" stop-opacity="${px?.34:.6}"/><stop offset=".6" stop-color="${aura}" stop-opacity="${px?.08:.18}"/><stop offset="1" stop-color="${aura}" stop-opacity="0"/></radialGradient>
       <linearGradient id="${id('hr')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hairL}"/><stop offset=".28" stop-color="${hair}"/><stop offset="1" stop-color="${hairD}"/></linearGradient>
       <linearGradient id="${id('hb')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hairM}"/><stop offset="1" stop-color="${hairD}"/></linearGradient>
       <linearGradient id="${id('ou')}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${outL}"/><stop offset="1" stop-color="${outD}"/></linearGradient>
@@ -198,7 +198,7 @@ const Art = (()=>{
     /* ----- aura + rayons ----- */
     o += `<circle cx="50" cy="58" r="54" fill="url(#${id('au')})"/>`;
     let rays=''; for(let i=0;i<16;i++){ const a=i/16*Math.PI*2, r1=40, r2=58+((i*7)%5)*2; rays+=`<path d="M${50+Math.cos(a)*r1} ${58+Math.sin(a)*r1} L${50+Math.cos(a+.05)*r2} ${58+Math.sin(a+.05)*r2} L${50+Math.cos(a-.05)*r2} ${58+Math.sin(a-.05)*r2}Z"/>`; }
-    o += `<g fill="${aura}" opacity=".16">${rays}</g>`;
+    if(!px) o += `<g fill="${aura}" opacity=".16">${rays}</g>`;
 
     /* ----- éléments derrière : cape, arme ----- */
     if(has('cape')) o += `<path d="M-2 120 L4 80 Q50 68 96 80 L102 120Z" fill="${shade(acc,-.45)}" ${st(INK,1.3)}/><path d="M14 84 L10 120 M86 84 L90 120" stroke="${INK}" stroke-width=".7" opacity=".5"/>`;
@@ -326,228 +326,73 @@ const Art = (()=>{
     return `<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
   }
 
-  /* ---------- Portraits en PIXEL ART (sprite 50×60 généré par code, affiché en pixels nets) ---------- */
-  const PX = (()=>{
-    const W = 50, H = 60;
-    const hx = h => { h=(h||'#888').replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join(''); return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]; };
-    const mix = (a,b,t) => a.map((v,i)=>Math.round(v+(b[i]-v)*t));
-    const sh  = (c,t) => mix(c,[34,18,66],t);       /* ombre teintée violet (esprit pixel art) */
-    const hi  = (c,t) => mix(c,[255,244,214],t);    /* lumière chaude */
-    const OUT = [22,14,30];
-    const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-    const DIG = {0:'111101101101111',1:'010110010010111',2:'111001111100111',3:'111001111001111',4:'101101111001001',5:'111100111001111',6:'111100111101111',7:'111001001001001',8:'111101111101111',9:'111101111001111'};
-    const cache = new Map();
-
-    function render(spec, cfg){
-      const s = Object.assign({s:'#f2cfa8',h:'#222',hs:'short',e:'#6a3a2a',o:'#3a4a6a',x:[],ex:'calm'}, spec||{});
-      const has = q => s.x.includes(q);
-      let fit = s.fit || cfg.fit || 'plain';
-      if(has('horns')||has('fangs')) fit='demon'; if(has('hollowmask')) fit='hollow';
-      const aura = hx(s.aura || cfg.aura || s.accent || '#ffffff');
-      const skin = hx(s.s), hair = hx(s.h), eye = hx(s.e), outf = hx(s.o), acc = hx(s.accent||'#e8e0d0');
-      const skinD = sh(skin,.28), skinL = hi(skin,.3), skinDD = sh(skin,.5);
-      const B = new Array(W*H).fill(null);
-      const inb = (x,y)=> x>=0&&y>=0&&x<W&&y<H;
-      const set = (x,y,c)=>{ x=Math.round(x); y=Math.round(y); if(inb(x,y)) B[y*W+x]=c; };
-      const get = (x,y)=> inb(x,y)?B[y*W+x]:null;
-      const each = (x0,y0,x1,y1,fn)=>{ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){ const c=fn(x,y); if(c) set(x,y,c); } };
-      const tri = (p,q,r,c)=>{ const xs=[p[0],q[0],r[0]], ys=[p[1],q[1],r[1]]; each(Math.floor(Math.min(...xs)),Math.floor(Math.min(...ys)),Math.ceil(Math.max(...xs)),Math.ceil(Math.max(...ys),),(x,y)=>{
-        const d=(q[1]-r[1])*(p[0]-r[0])+(r[0]-q[0])*(p[1]-r[1]); const a=((q[1]-r[1])*(x-r[0])+(r[0]-q[0])*(y-r[1]))/d, b=((r[1]-p[1])*(x-r[0])+(p[0]-r[0])*(y-r[1]))/d, g=1-a-b; return (a>=-.02&&b>=-.02&&g>=-.02)? (typeof c==='function'?c(x,y):c):null; }); };
-      const line = (x0,y0,x1,y1,c)=>{ const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0)); for(let i=0;i<=n;i++){ const t=n?i/n:0; set(x0+(x1-x0)*t,y0+(y1-y0)*t,c); } };
-
-      /* ---- géométrie du visage ---- */
-      const CX = 25;
-      const faceHW = y => { if(y<8||y>43) return -1; if(y<=26){ const t=(26-y)/18; return 13*Math.sqrt(Math.max(0,1-t*t)); } const t=(y-26)/17; return 13*Math.sqrt(Math.max(0,1-t*t))*(1-.2*t); };
-      const inFace = (x,y)=> Math.abs(x-CX+.0)<=faceHW(y);
-      const inCap = (x,y)=>{ const dx=(x-CX)/16.2, dy=(y-18)/14.4; return dx*dx+dy*dy<=1; };
-
-      /* ---- cheveux : profils de frange ---- */
-      const HS = s.hs;
-      const hairline = x=>{
-        const d=Math.abs(x-CX);
-        switch(HS){
-          case 'spiky': { const k=((x+3)%6+6)%6; const tooth=Math.abs(k-3)/3; return 12+tooth*8+(d>10?3:0); }
-          case 'long': case 'pony': return 14+(x<CX?(CX-x)*.42:(x-CX)*.34)+((x>=22&&x<=27)?2.5:0);
-          case 'bob': return 17+((x*5)%3===0?1:0)+(d>11?3:0);
-          case 'mohawk': return 10;
-          case 'hood': return 15+d*.3;
-          default: return 15+(x<CX?(CX-x)*.38:(x-CX)*.3)+((x>=21&&x<=26)?3:0)+(d>11?4:0);
-        }
-      };
-      const hairTone = (x,y,hl,back)=>{
-        let c = hair;
-        if(back) return sh(hair,.28);
-        if(((x*2+y)%7)===0) c = sh(c,.16);
-        if(y>=hl-1.2) c = sh(c,.34);
-        else if(x>34) c = sh(c,.22);
-        if(Math.abs(y-(8.5+.3*Math.abs(x-18)))<1.1 && x<33 && y<hl-2) c = hi(hair,.5);
-        else if(((x*3+y*2)%11)===0 && y<hl-3 && x<30) c = hi(hair,.28);
-        return c;
-      };
-
-      /* ---- aura (fond) : plus tard dans les cases vides ---- */
-
-      /* ---- cheveux arrière ---- */
-      if(HS==='long') each(8,12,42,58,(x,y)=>{ const hw = 17-Math.max(0,(y-40))*.15; if(Math.abs(x-CX)<=hw && !(inFace(x,y)) ) return hairTone(x,y,0,true); if(y<=16 && inCap(x,y)) return hairTone(x,y,0,true); return null; });
-      if(HS==='bob')  each(8,12,42,42,(x,y)=>{ const hw=16.5-Math.max(0,(y-36))*.9; if(Math.abs(x-CX)<=hw && !inFace(x,y)) return hairTone(x,y,0,true); if(y<=16&&inCap(x,y)) return hairTone(x,y,0,true); return null; });
-      if(HS==='pony'){ each(34,10,48,46,(x,y)=>{ const cx=42+Math.sin((y-10)/36*Math.PI)*3, rx=3.6+Math.sin((y-10)/36*Math.PI)*2.4; return (Math.abs(x-cx)<=rx && !inFace(x,y))? hairTone(x,y,0,true):null; }); }
-      if(HS==='hood') each(6,8,44,58,(x,y)=>{ const dx=(x-CX)/19.5, dy=(y-24)/20; if(dx*dx+dy*dy<=1 || (y>24&&Math.abs(x-CX)<=19.5-(y-24)*.05)) return (x>31)?sh(outf,.32):hi(outf,.08); return null; });
-
-      /* ---- corps / tenue ---- */
-      const bodyHW = y => Math.min(23.5, 5+Math.pow(Math.max(0,y-42),.9)*2.25);
-      const inBody = (x,y)=> y>=43 && Math.abs(x-CX)<=bodyHW(y);
-      each(0,43,W-1,H-1,(x,y)=>{
-        if(!inBody(x,y)) return null;
-        let c = outf;
-        const sideShade = x>CX+6, light = x<CX-8;
-        if(fit==='haori'){ const chk=(((x>>1)+(y>>1))&1); c = chk? sh(outf,.5) : outf; }
-        if(fit==='hollow') c=[236,236,240];
-        if(fit==='demon') c = sh(outf,.2);
-        if(sideShade) c = sh(c,.22); else if(light) c = hi(c,.1);
-        return c; });
-      /* ouverture du col + détails */
-      const vOpen = (y)=> y>=44 && y<=50 ? Math.max(0,(51-y)*.55) : -1;
-      if(fit==='haori'||fit==='shihakusho'||fit==='demon'){
-        each(18,43,32,52,(x,y)=>{ const v=vOpen(y); if(v<0) return null; const d=Math.abs(x-CX); if(d<=v) return (fit==='demon')?sh(skin,.1):skinD; if(d<=v+1.6 && fit!=='demon') return [244,240,230]; return null; });
-        if(fit==='shihakusho') each(10,54,40,56,(x,y)=> inBody(x,y)? (y===55?sh(acc,.1):acc):null);
-        if(fit==='haori') { each(12,44,38,59,(x,y)=>{ const d=Math.abs(x-CX); if(!inBody(x,y)) return null; if(y>=51 && Math.abs(d-(5+(y-51)*.55))<.7) return [236,232,220]; return null; }); }
-        if(fit==='demon') { line(19,52,17,59,sh(eye,.1)); line(31,52,33,59,sh(eye,.1)); line(25,52,25,59,sh(eye,.35)); }
-      }
-      if(fit==='robe'){
-        each(10,43,40,59,(x,y)=>{ if(!inBody(x,y)) return null; const d=Math.abs(x-CX); const edge=bodyHW(y)-d; if(edge<1.1) return acc; if(d<=Math.max(0,(52-y))*.5+1.2 && y<53) return [239,230,200]; return null; });
-        each(23,48,27,52,(x,y)=>{ const dx=x-25,dy=y-50; if(dx*dx+dy*dy<=5.2) return acc; return null; });
-        set(24,49,[60,170,90]);set(26,49,[60,170,90]);set(24,51,[60,170,90]);set(26,51,[60,170,90]);set(25,50,[40,120,60]);
-      }
-      if(fit==='jersey'){
-        each(10,43,40,59,(x,y)=>{ if(!inBody(x,y)) return null; const d=Math.abs(x-CX); if(y<=48 && d<=Math.max(0,(49-y))*.6+1 ) return skinD; if(y<=48 && d<=Math.max(0,(49-y))*.6+2.4) return acc; if(d>=12 && y>=48 && y<=49) return acc; if(d>=12 && y>=51 && y<=51) return acc; return null; });
-        const n = String(((s.num||9)%100)); const ds=n.split(''); const wTot=ds.length*4-1; const x0=Math.round(CX-wTot/2);
-        ds.forEach((dg,i)=>{ const pat=DIG[dg]; for(let r=0;r<5;r++) for(let q=0;q<3;q++) if(pat[r*3+q]==='1') set(x0+i*4+q,53+r,[246,246,250]); });
-      }
-      if(fit==='hollow'){ each(18,46,32,59,(x,y)=>{ if(!inBody(x,y)) return null; if(x===CX-4||x===CX+4) return [20,20,26]; if(y===47&&Math.abs(x-CX)<=3) return [20,20,26]; return null; }); each(23,54,27,58,(x,y)=>{ const dx=x-25,dy=y-56; return dx*dx+dy*dy<=4.5?[18,18,24]:null; }); }
-
-      /* ---- cou ---- */
-      each(21,39,29,46,(x,y)=>{ if(!(Math.abs(x-CX)<=3.6)) return null; if(get(x,y) && y>=44 && fit!=='plain' && inBody(x,y) && y>=45) return null; return y<=42? skinDD : (x>CX+1? skinD:skin); });
-
-      /* ---- oreilles ---- */
-      [[11,29],[38,29]].forEach(([x,y])=>{ for(let i=0;i<4;i++){ set(x,y+i,i===0?skinL:skin); set(x+(x<25?-1:1),y+1+(i%2),skinD); } });
-
-      /* ---- visage ---- */
-      each(10,7,40,44,(x,y)=>{ if(!inFace(x,y)) return null; const hw=faceHW(y), u=(x-CX)/Math.max(1,hw);
-        let c = skin;
-        if(u>.6 || (y>38 && u>.1)) c = skinD;
-        if(y>=40 && Math.abs(u)<.5) c = skinD;
-        if(u<-.5 && y>14 && y<33 && ((x+y)%2===0)) c = skinL;
-        return c; });
-      /* joues */
-      const bl = mix(skin,[255,96,120],.42);
-      [[14,31],[15,31],[34,31],[35,31],[14,32],[35,32]].forEach(([x,y])=>{ if(!has('hollowmask')) set(x,y,bl); });
-
-      /* ---- yeux ---- */
-      const DK = [26,20,34];
-      const drawEye = (ex,ey,side)=>{
-        if(s.ex==='happy'){ set(ex,ey+2,DK);set(ex+1,ey+1,DK);set(ex+2,ey+1,DK);set(ex+3,ey+1,DK);set(ex+4,ey+2,DK); set(ex+1,ey+2,sh(skin,.35));set(ex+3,ey+2,sh(skin,.35)); return; }
-        for(let i=0;i<5;i++) set(ex+i,ey,DK);                     /* paupière */
-        set(side<0?ex-1:ex+5,ey+1,DK);                            /* cil externe */
-        const slit = has('slit'), irL=hi(eye,.42), irM=eye, irD=sh(eye,.4);
-        for(let r=1;r<=4;r++) for(let q=0;q<5;q++){
-          const edge=(q===0||q===4); let c = edge? [238,238,244] : (r===1?irL:(r===4?irD:irM));
-          if(slit && !edge) c = r===1?hi(eye,.7):hi(eye,.55);
-          set(ex+q,ey+r,c); }
-        if(slit){ for(let r=1;r<=4;r++) set(ex+2,ey+r,[10,8,14]); }
-        else { set(ex+2,ey+2,[10,8,14]); set(ex+2,ey+3,[10,8,14]); set(ex+1,ey+1,[255,255,255]); set(ex+3,ey+4,hi(eye,.6)); }
-        if(s.ex==='angry'){ const inner = side<0? 4:0; for(let q=0;q<5;q++){ const dd = side<0? q : 4-q; if(dd>=2) set(ex+q,ey+1,skin); if(dd>=3) set(ex+q,ey+2,sh(skin,.1)); } set(ex+(side<0?4:0),ey+1,skin); set(ex+(side<0?4:0),ey,skinD); set(ex+(side<0?3:1),ey,DK); }
-        if(s.ex==='sad'){ for(let q=0;q<5;q++){ const dd = side<0? 4-q : q; if(dd>=3) set(ex+q,ey+1,skin); } }
-      };
-      if(!has('hollowmask')){
-        drawEye(16,24,-1); drawEye(30,24,1);
-        /* sourcils */
-        const bc = sh(hair,.1);
-        if(s.ex==='angry'){ line(15,20,20,22,bc); line(35,20,30,22,bc); line(15,21,20,23,bc); line(35,21,30,23,bc); }
-        else if(s.ex==='sad'){ line(15,22,20,20,bc); line(35,22,30,20,bc); }
-        else if(s.ex==='happy'){ line(15,21,20,19,bc); line(35,21,30,19,bc); }
-        else { line(15,21,20,20,bc); line(35,21,30,20,bc); }
-        /* nez + bouche */
-        set(25,30,skinD); set(25,31,skinDD); set(24,31,skinD);
-        const mc=[122,40,52];
-        if(s.ex==='happy'){ line(21,35,29,35,mc); set(22,36,mc);set(23,37,mc);set(24,37,[240,240,240]);set(25,37,[240,240,240]);set(26,37,[240,240,240]);set(27,36,mc);set(28,36,mc); set(21,36,mc);set(23,36,[170,50,64]);set(24,36,[170,50,64]);set(25,36,[170,50,64]);set(26,36,[170,50,64]); set(27,35,mc); }
-        else if(s.ex==='angry'){ line(22,36,28,36,mc); set(21,37,mc); set(29,37,mc); }
-        else if(s.ex==='sad'){ line(22,36,28,36,mc); set(21,37,mc); set(29,37,mc); set(21,36,skin); set(29,36,skin); line(22,37,28,37,sh(skin,.35)); set(21,37,skin);set(29,37,skin); }
-        else { line(22,36,28,36,mc); set(21,35,skinD); set(29,35,skinD); }
-        if(has('fangs')){ set(23,37,[250,250,250]); set(23,38,[250,250,250]); set(27,37,[250,250,250]); set(27,38,[250,250,250]); }
-      }
-
-      /* ---- cheveux avant ---- */
-      if(HS!=='none' && HS!=='mohawk'){
-        each(8,0,42,34,(x,y)=>{
-          if(!inCap(x,y)) return null;
-          const hl = hairline(x);
-          if(y>hl) return null;
-          return hairTone(x,y,hl,false); });
-      }
-      if(HS==='spiky'){
-        const T=[[[10,15],[15,12],[7,4]],[[13,12],[20,10],[14,-1]],[[19,10],[27,10],[24,-3]],[[26,10],[33,12],[35,-1]],[[32,12],[38,15],[43,4]]];
-        T.forEach(([p,q,r])=> tri(p,q,r,(x,y)=> (x>=r[0]+1 && x>CX-2) ? sh(hair,.32) : (((x*2+y)%6===0)?hi(hair,.42):hair)));
-        each(11,6,39,16,(x,y)=>{ const hl=hairline(x); if(inCap(x,y) && y<=hl) return hairTone(x,y,hl,false); return null; });
-      }
-      if(HS==='long'||HS==='bob'||HS==='pony'){ /* mèches latérales devant */
-        const yMax = HS==='long'?52:(HS==='bob'?40:30);
-        each(8,16,42,yMax,(x,y)=>{ const d=Math.abs(x-CX); if(d>=12.4 && d<=16.6 && y>=17 && !(HS==='long'&&y>30&&d<13.5)) { if(inFace(x,y) && d<12.4) return null; return hairTone(x,y,y,false); } return null; });
-      }
-      if(HS==='mohawk'){
-        each(18,0,32,22,(x,y)=>{ const hw=2.6+Math.max(0,y)*.18; if(Math.abs(x-CX)<=hw && y<=hairline(x)+5) return hairTone(x,y,60,false); return null; });
-      }
-      if(HS==='hood'){ each(8,8,42,34,(x,y)=>{ if(!inCap(x,y)) return null; if(y>hairline(x)) return null; return (x>31)?sh(outf,.3):hi(outf,.1); }); }
-      if(HS==='none'){ each(15,8,22,12,(x,y)=>{ if(inFace(x,y) && ((x+y)%2===0)) return skinL; return null; }); }
-
-      /* ---- accessoires ---- */
-      if(has('horns')){
-        [[ [14,13],[10,1],[19,9] ],[ [36,13],[40,1],[31,9] ]].forEach(([p,q,r],i)=> tri(p,q,r,(x,y)=> (i===0? x<=p[0]-1 : x>=p[0]) ? [242,234,212] : [190,176,150]));
-      }
-      if(has('band')){ each(10,15,40,17,(x,y)=>{ const top=15+ (Math.abs(x-CX)>12?1:0); if(y<top||y>17) return null; if(!(inCap(x,y)||inFace(x,y))) return null; return y===17? sh(acc,.35):acc; }); line(40,16,44,19,acc); line(40,17,43,21,sh(acc,.3)); }
-      if(has('scar')){ line(31,19,35,29,[176,70,58]); set(30,22,[176,70,58]); set(33,21,[176,70,58]); set(33,26,[176,70,58]);set(36,27,[176,70,58]); }
-      if(has('glasses')){ [[15,23],[29,23]].forEach(([gx,gy])=>{ for(let i=0;i<7;i++){ set(gx+i,gy,DK); set(gx+i,gy+6,DK); } for(let j=0;j<7;j++){ set(gx,gy+j,DK); set(gx+6,gy+j,DK); } set(gx+1,gy+1,[200,230,255]); set(gx+2,gy+1,[200,230,255]); }); line(22,26,28,26,DK); line(11,26,15,25,DK); line(41,26,35,25,DK); }
-      if(has('earring')){ set(11,33,[255,214,90]); set(11,34,[190,140,40]); }
-      if(has('cheek')){ set(14,33,[230,100,100]); set(36,33,[230,100,100]); }
-      if(has('clover')){ [[41,52],[43,52],[41,54],[43,54]].forEach(([x,y])=>{ set(x,y,[74,168,106]); set(x+1,y,[74,168,106]); set(x,y+1,[40,120,70]); }); }
-      if(has('mask')){ each(12,31,38,43,(x,y)=>{ if(!inFace(x,y)) return null; return y===31||Math.abs(x-CX)>=faceHW(y)-1 ? [170,40,40] : [244,240,232]; }); line(18,37,32,37,[170,40,40]); }
-      if(has('hollowmask')){
-        each(11,12,39,44,(x,y)=>{ if(!inFace(x,y)&&!(y<22&&inCap(x,y))) return null; if(y<14) return null; const u=(x-CX)/13; return u>.55? [200,200,208]:[248,248,252]; });
-        each(15,23,21,29,(x,y)=>{ const dx=(x-18)/3.4, dy=(y-26)/3.4; return dx*dx+dy*dy<=1.1? [12,10,16]:null; });
-        each(29,23,35,29,(x,y)=>{ const dx=(x-32)/3.4, dy=(y-26)/3.4; return dx*dx+dy*dy<=1.1? [12,10,16]:null; });
-        set(18,26,eye); set(32,26,eye); set(18,25,hi(eye,.5)); set(32,25,hi(eye,.5));
-        line(25,14,24,22,[30,26,36]); line(24,22,26,24,[30,26,36]);
-        for(let i=0;i<8;i++){ set(18+i*2,36+(i%2),[18,16,24]); set(18+i*2,38-(i%2),[18,16,24]); }
-        tri([22,14],[28,14],[25,1],(x,y)=> x>=25?[200,200,208]:[248,248,252]);
-      }
-
-      /* ---- contour ---- */
-      const filled = B.map(c=>!!c);
-      for(let y=0;y<H;y++) for(let x=0;x<W;x++){ if(filled[y*W+x]) continue;
-        const n = (inb(x-1,y)&&filled[y*W+x-1])||(inb(x+1,y)&&filled[y*W+x+1])||(inb(x,y-1)&&filled[(y-1)*W+x])||(inb(x,y+1)&&filled[(y+1)*W+x]);
-        if(n) B[y*W+x]=OUT; }
-      /* contour interne cheveux / visage (1px plus sombre sous la frange) */
-      for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){ const c=B[y*W+x]; if(!c||c===OUT) continue; }
-
-      /* ---- halo tramé ---- */
-      for(let y=0;y<H;y++) for(let x=0;x<W;x++){ if(B[y*W+x]) continue; const dx=(x-CX)/25, dy=(y-30)/31, t=1-Math.sqrt(dx*dx+dy*dy); if(t<=0) continue;
-        const th = BAYER[y&3][x&3]/16; if(t*1.15 > th+.18) B[y*W+x] = t>.55? mix(aura,[8,6,14],.35) : mix(aura,[8,6,14],.6); }
-
-      /* ---- sortie ---- */
-      const cv = document.createElement('canvas'); cv.width=W; cv.height=H; const cx = cv.getContext('2d'); const id = cx.createImageData(W,H);
-      for(let i=0;i<W*H;i++){ const c=B[i]; if(!c) continue; id.data[i*4]=c[0]; id.data[i*4+1]=c[1]; id.data[i*4+2]=c[2]; id.data[i*4+3]=255; }
-      cx.putImageData(id,0,0); return cv.toDataURL('image/png');
+  /* ---------- PIXEL ART : le portrait manga est converti en sprite 80×96, 32 couleurs, tramage de Bayer ---------- */
+  const PXW = 80, PXH = 96, PXS = 4, PXK = 32;
+  const BAY = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  const pxCache = new Map(), pxIds = new Map(), pxSrc = [], pxKeys = [];
+  const PXSTYLE = `display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges`;
+  function pxImg(spec){
+    const key = JSON.stringify([spec, Portrait.fit, Portrait.aura]);
+    const done = pxCache.get(key);
+    if(done) return `<img class="pxp" alt="" src="${done}" style="${PXSTYLE}">`;
+    let id = pxIds.get(key);
+    if(id==null){
+      id = pxSrc.length; pxIds.set(key,id); pxKeys.push(key);
+      const svg = portraitManga(spec, true).replace('<svg ', `<svg width="${PXW*PXS}" height="${PXH*PXS}" `);
+      pxSrc.push('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
     }
-    function img(spec, cfg){ const key = JSON.stringify([spec,cfg.fit,cfg.aura]); let u = cache.get(key); if(!u){ u = render(spec,cfg); cache.set(key,u); } return `<img class="pxp" alt="" src="${u}" style="display:block;width:100%;image-rendering:pixelated;image-rendering:crisp-edges">`; }
-    return {img, render};
-  })();
+    return `<img class="pxp" alt="" data-k="${id}" src="${pxSrc[id]}" onload="Art.pxUp(this)" style="${PXSTYLE};aspect-ratio:${PXW}/${PXH}">`;
+  }
+  function pxUp(el){
+    if(el.dataset.done) return; el.dataset.done = '1';
+    try{ const url = pixelate(el); el.src = url; pxCache.set(pxKeys[+el.dataset.k], url); }catch(e){}
+  }
+  function pixelate(img){
+    const S = PXS, w = PXW*S, h = PXH*S, N = PXW*PXH;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data;
+    const R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N), A = new Float32Array(N), solid = new Uint8Array(N);
+    for(let y=0;y<PXH;y++) for(let x=0;x<PXW;x++){
+      let r=0,gg=0,b=0,a=0,ink=0;
+      for(let j=0;j<S;j++) for(let i=0;i<S;i++){ const p=((y*S+j)*w+(x*S+i))*4, al=d[p+3]; a+=al; r+=d[p]*al; gg+=d[p+1]*al; b+=d[p+2]*al; if(al>200 && d[p]+d[p+1]+d[p+2]<100) ink++; }
+      const n = y*PXW+x; if(a>0){ R[n]=r/a; G[n]=gg/a; B[n]=b/a; } A[n] = a/(S*S*255);
+      if(ink>=5){ R[n]=27; G[n]=19; B[n]=34; A[n]=1; }                /* trait d'encre net, comme une ligne en pixel art */
+      solid[n] = (A[n] > .93 || A[n] > (BAY[y&3][x&3]+.5)/16) ? 1 : 0;      /* transparence « moustiquaire » = halo tramé */
+    }
+    /* palette : découpe médiane */
+    const pts = []; for(let n=0;n<N;n++) if(solid[n]) pts.push([R[n],G[n],B[n]]);
+    let boxes = [pts];
+    while(boxes.length < PXK){
+      let bi=-1, bs=-1, bc=0;
+      boxes.forEach((bx,i)=>{ if(bx.length<2) return; const mn=[255,255,255], mx=[0,0,0];
+        bx.forEach(p=>{ for(let k=0;k<3;k++){ if(p[k]<mn[k]) mn[k]=p[k]; if(p[k]>mx[k]) mx[k]=p[k]; } });
+        for(let k=0;k<3;k++){ const sc=(mx[k]-mn[k])*Math.sqrt(bx.length); if(sc>bs){ bs=sc; bi=i; bc=k; } } });
+      if(bi<0 || bs<=0) break;
+      const bx = boxes[bi].sort((p,q)=>p[bc]-q[bc]), m = bx.length>>1;
+      boxes.splice(bi,1,bx.slice(0,m),bx.slice(m));
+    }
+    const pal = boxes.filter(b=>b.length).map(b=>{ const s=[0,0,0]; b.forEach(p=>{ s[0]+=p[0]; s[1]+=p[1]; s[2]+=p[2]; }); return s.map(v=>Math.round(v/b.length)); });
+    /* quantification avec tramage ordonné */
+    const out = document.createElement('canvas'); out.width = PXW; out.height = PXH;
+    const og = out.getContext('2d'), od = og.createImageData(PXW, PXH);
+    for(let y=0;y<PXH;y++) for(let x=0;x<PXW;x++){
+      const n=y*PXW+x; if(!solid[n]) continue;
+      const off = (BAY[y&3][x&3]/16-.5)*8;
+      const r=R[n]+off, gg=G[n]+off, b=B[n]+off; let bi=0, bd=1e9;
+      for(let i=0;i<pal.length;i++){ const p=pal[i], dd=(p[0]-r)**2+(p[1]-gg)**2+(p[2]-b)**2; if(dd<bd){ bd=dd; bi=i; } }
+      const q=pal[bi]; od.data[n*4]=q[0]; od.data[n*4+1]=q[1]; od.data[n*4+2]=q[2]; od.data[n*4+3]=255;
+    }
+    og.putImageData(od,0,0); return out.toDataURL('image/png');
+  }
 
   /* ---------- Portrait : image (Grok…) posée par-dessus le dessin, repli automatique sur le SVG ---------- */
-  const getStyle = () => { try{ const m=/[?&]style=(pixel|vector|bw|manga)/.exec(location.search); return m?m[1]:'manga'; }catch(e){ return 'manga'; } };
+  const getStyle = () => { try{ const m=/[?&]style=(pixel|vector|bw|manga)/.exec(location.search); return m?m[1]:'pixel'; }catch(e){ return 'pixel'; } };
   const EXTS = ['webp','png','jpg','jpeg'];
   const ss = { get(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }, set(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} } };
   function portrait(spec){
     const style = getStyle();
-    let svg = style==='pixel' ? PX.img(spec, Portrait) : (style==='vector' ? portraitSvg(spec) : portraitManga(spec));
+    let svg = style==='pixel' ? pxImg(spec) : (style==='vector' ? portraitSvg(spec) : portraitManga(spec));
     if(style==='bw') svg = svg.replace('<svg ','<svg style="filter:grayscale(1) contrast(1.35) brightness(1.05)" ');
     const img = spec && spec.img; if(!img) return svg;
     const uni = spec.uni || Portrait.uni || '';
@@ -600,5 +445,5 @@ const Art = (()=>{
       return ()=>{ cancelAnimationFrame(raf); removeEventListener('resize',size); };
     }
   };
-  return {bg, portrait, portraitSvg, imgOk, imgErr, Fx, ids:Object.keys(BG), cfg:Portrait};
+  return {bg, portrait, portraitSvg, imgOk, imgErr, pxUp, Fx, ids:Object.keys(BG), cfg:Portrait};
 })();

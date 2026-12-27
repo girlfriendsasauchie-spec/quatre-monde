@@ -82,7 +82,7 @@ tr:hover td{background:#fff05}
 .strip .pxp,.world .chars .pxp{width:100%;height:100%;object-fit:contain}.cast .pxp{width:80%;margin:0 auto 6px}
 .cast b{display:block;font-size:12px}.cast small{color:var(--dim)}
 footer{padding:50px 16px 80px;text-align:center;color:var(--dim);font-size:12px;border-top:1px solid #fff1}
-</style></head>
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07070c"><link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quatre Mondes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head>
 <body>
 <header class="hero" id="top">
   <div class="bgs" id="heroBg"></div><canvas id="heroFx"></canvas>
@@ -166,4 +166,4 @@ const C=[['Sayo','Demon Slayer',W[0].chars[0]],['Kaito','Demon Slayer',W[0].char
  ['Kuroha','Blue Lock',W[3].chars[0]],['Haru','Blue Lock',W[3].chars[1]],['Mizuno','Blue Lock',W[3].chars[2]],['Kuze','Blue Lock',{s:'#e8cfa8',h:'#222',hs:'short',x:['glasses'],o:'#101a2a'}],['Ōmura','Blue Lock',{s:'#c68e62',h:'#222',hs:'mohawk',o:'#2a6a2a',ex:'happy'}]];
 const FIT={'Demon Slayer':['haori','#E8803A'],'Bleach':['shihakusho','#7fb8ff'],'Black Clover':['robe','#9be36a'],'Blue Lock':['jersey','#ff7a4a']};
 document.getElementById('cast').innerHTML=C.map(([n,u,s])=>`<div>${Art.portrait(Object.assign({fit:FIT[u][0],aura:FIT[u][1]},s))}<b>${n}</b><small>${u}</small></div>`).join('');
-</script></body></html>
+</script><script src="shared/pwa.js"></script></body></html>

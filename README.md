@@ -33,3 +33,6 @@ Par défaut : manga (traits d'encre, trames). Ajouter à l'adresse d'une page : 
 
 ## Aventures aléatoires
 Sur l'écran titre de chaque chronique, « 🎲 Aventure aléatoire » génère une aventure complète à partir d'une graine (`shared/procgen.js`) : quête, mentor, alliés, ennemis, lieux, 6 étapes à deux routes (rencontre, épreuve, embuscade, halte, révélation), boss et fin selon les choix. La même graine redonne la même aventure.
+
+## Installer sur téléphone (PWA)
+Ouvrir le site, puis : Android (Chrome) menu ⋮ → « Installer l'application » ; iPhone (Safari) Partager → « Sur l'écran d'accueil ». Le site fonctionne ensuite hors ligne (`sw.js`, `manifest.webmanifest`, `icons/`).
